@@ -28,7 +28,7 @@ export function PlayerList({
 }) {
   const [confirmKick, setConfirmKick] = useState<string | null>(null)
   return (
-    <ul className="flex gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-1">
+    <ul className="grid grid-cols-2 gap-2 overflow-x-auto pb-1 sm:overflow-visible lg:grid-cols-1">
       {players.map((p) => {
         const talking = voice?.speaking.has(p.id) ?? false
         const micOn = voice?.micsOn.has(p.id) ?? false

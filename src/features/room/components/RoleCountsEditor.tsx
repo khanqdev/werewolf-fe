@@ -61,7 +61,7 @@ export function RoleCountsEditor({
   return (
     <section aria-labelledby="roles-title" className="flex flex-col gap-3">
       <h2 id="roles-title" className="font-display text-lg font-semibold">
-        Phân vai
+        Phân vai (<span>{total}</span>)
       </h2>
 
       {onChange && !compact && (
@@ -97,9 +97,6 @@ export function RoleCountsEditor({
           blocker ? 'text-primary' : 'text-muted-foreground',
         )}
       >
-        <span>
-          Vai: {total} · Người chơi: {playing}/{total}
-        </span>
         {blocker && (
           <span className="inline-flex items-center gap-1">
             <AlertTriangle className="size-4" aria-hidden /> {blocker}

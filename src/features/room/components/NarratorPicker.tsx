@@ -30,8 +30,10 @@ export function NarratorPicker({
   ]
 
   return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor="narrator">{compact ? 'Người dẫn' : 'Quản trò'}</Label>
+    <>
+      <Label htmlFor="narrator" className="mb-1">
+        {compact ? 'Người dẫn' : 'Quản trò'}
+      </Label>
       <Combobox
         id="narrator"
         options={options}
@@ -44,6 +46,6 @@ export function NarratorPicker({
         searchPlaceholder="Tìm người chơi…"
         emptyText="Không thấy ai."
       />
-    </div>
+    </>
   )
 }

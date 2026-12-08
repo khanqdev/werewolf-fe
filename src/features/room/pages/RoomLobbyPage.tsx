@@ -38,7 +38,6 @@ import { Button } from '@/components/ui/button'
 import { useVoice } from '@/features/voice/use-voice'
 import { VoiceBar } from '@/features/voice/VoiceBar'
 import type { VoiceRules } from '@/features/voice/voice-rules'
-import { cn } from '@/lib/utils'
 import { useIsCompact } from '@/lib/use-media-query'
 import { LobbyMenu } from '../components/LobbyMenu'
 import { RulesButton } from '@/features/game/components/RulesButton'
@@ -145,30 +144,13 @@ function Lobby({ code, session }: { code: string; session: Session }) {
 
   return (
     <MysticBackdrop>
-      <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-4 pb-40 sm:p-6 sm:pb-40 lg:pb-6">
+      <main className="mx-auto flex min-h-svh max-w-6xl flex-col gap-3 p-4 pb-40 sm:p-6 sm:pb-40 lg:gap-6 lg:pb-6">
         <header className="flex flex-wrap items-center justify-between gap-3 max-lg:flex-nowrap">
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 font-display text-2xl font-bold max-lg:text-xl">
               {room.hasPassword && <Lock className="size-5 shrink-0" aria-label="Có mật khẩu" />}
               <span className="truncate">{room.name}</span>
             </h1>
-            {compact ? (
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                <SeatDots filled={members.length} total={seats} />
-                <span>
-                  {members.length}/{seats} người
-                  {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
-                </span>
-              </p>
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  Mã {room.code}
-                  {spectators.length > 0 && ` · 👁 ${String(spectators.length)}`}
-                </p>
-                <SeatDots filled={members.length} total={seats} />
-              </>
-            )}
           </div>
           {compact ? (
             <div className="flex shrink-0 items-center gap-2">
@@ -270,9 +252,12 @@ function Lobby({ code, session }: { code: string; session: Session }) {
               id="panel-roles"
               role={compact ? 'tabpanel' : undefined}
               aria-labelledby={compact ? 'tab-roles' : undefined}
-              className={shown('roles') ? 'flex flex-col gap-6' : 'hidden'}
+              className={shown('roles') ? 'flex flex-col gap-1 lg:gap-6' : 'hidden'}
             >
-              <section aria-label="Cách chia vai" className="flex flex-wrap items-center gap-3">
+              <section
+                aria-label="Cách chia vai"
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
                 <span id="dealing-label" className="font-medium">
                   Chia vai
                 </span>
@@ -392,14 +377,9 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                     : undefined
                 }
               />
-              {mute.isError && (
+              {(mute.isError || kick.isError) && (
                 <p role="alert" className="text-sm text-destructive">
-                  Không tắt được mic, thử lại nhé.
-                </p>
-              )}
-              {kick.isError && (
-                <p role="alert" className="text-sm text-destructive">
-                  Không mời ra được, thử lại nhé.
+                  Có lỗi xảy ra, thử lại nhé.
                 </p>
               )}
               <SpectatorList spectators={spectators} />
@@ -435,7 +415,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
               />
             )}
 
-            <footer className="flex flex-col gap-3 border-t border-border pt-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:grid max-lg:grid-cols-2 max-lg:items-end max-lg:gap-2 max-lg:border-t max-lg:bg-background/95 max-lg:p-3 max-lg:backdrop-blur">
+            <footer className="flex flex-col gap-3 border-t border-border pt-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:gap-2 max-lg:border-t max-lg:bg-background/95 max-lg:p-3 max-lg:backdrop-blur">
               {isHost ? (
                 <>
                   <NarratorPicker
@@ -455,7 +435,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                   <p
                     id="start-hint"
                     role="status"
-                    className="text-sm text-muted-foreground max-lg:order-first max-lg:col-span-2 max-lg:text-xs"
+                    className="text-right text-sm text-muted-foreground max-lg:text-xs"
                   >
                     {start.isError ? errorMessage(start.error, START_ERRORS) : startHint}
                   </p>
@@ -467,7 +447,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                       start.mutate()
                     }}
                     size="lg"
-                    className="h-11"
+                    className="h-11 w-full"
                   >
                     Bắt đầu
                   </Button>
@@ -483,24 +463,6 @@ function Lobby({ code, session }: { code: string; session: Session }) {
         </div>
       </main>
     </MysticBackdrop>
-  )
-}
-
-/** One dot per seat, lit when taken. Decorative: the heading and hint carry the same count in words. */
-function SeatDots({ filled, total }: { filled: number; total: number }) {
-  return (
-    <span aria-hidden className="mt-2 flex flex-wrap gap-1.5">
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={cn(
-            'rounded-full border',
-            total > 12 ? 'size-2' : 'size-2.5 sm:size-3',
-            i < filled ? 'border-primary bg-primary' : 'border-border',
-          )}
-        />
-      ))}
-    </span>
   )
 }
 
