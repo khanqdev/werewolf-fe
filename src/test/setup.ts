@@ -10,12 +10,12 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-// Radix Switch measures its thumb; jsdom has no ResizeObserver.
+// Base UI measures elements; jsdom has no ResizeObserver.
 globalThis.ResizeObserver = class {
   observe() {}
   unobserve() {}
   disconnect() {}
 }
 
-// cmdk scrolls the active item into view; jsdom lacks it.
+// Base UI scrolls the active item into view; jsdom lacks it.
 Element.prototype.scrollIntoView = () => {}

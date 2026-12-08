@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useId } from 'react'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Combobox } from '@/components/ui/combobox'
 import { changeNarrator, type Player } from '@/features/room/api'
 
 /**
@@ -24,22 +24,22 @@ export function NarratorSwitch({
       <label htmlFor={id} className="text-sm font-medium">
         Quản trò
       </label>
-      <NativeSelect
+      <Combobox
         id={id}
-        className="h-11"
+        className="w-auto min-w-40"
+        options={[
+          { value: '', label: 'Hệ thống' },
+          ...candidates.map((p) => ({ value: p.id, label: p.displayName })),
+        ]}
         value={narratorId ?? ''}
         disabled={change.isPending}
-        onChange={(e) => {
-          change.mutate(e.target.value || null)
+        onValueChange={(v) => {
+          change.mutate(v || null)
         }}
-      >
-        <NativeSelectOption value="">Hệ thống</NativeSelectOption>
-        {candidates.map((p) => (
-          <NativeSelectOption key={p.id} value={p.id}>
-            {p.displayName}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        searchLabel="Tìm quản trò"
+        searchPlaceholder="Tìm người chơi…"
+        emptyText="Không thấy ai."
+      />
       {change.isError && (
         <span role="alert" className="text-sm text-destructive">
           Không đổi được quản trò, thử lại nhé.

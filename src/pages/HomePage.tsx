@@ -27,8 +27,8 @@ export function HomePage() {
             </Button>
           </div>
         ) : (
-          <Button asChild variant="ghost" className="h-11">
-            <Link to="/login">Đăng nhập</Link>
+          <Button render={<Link to="/login" />} variant="ghost" className="h-11">
+            Đăng nhập
           </Button>
         )}
       </header>
@@ -39,16 +39,18 @@ export function HomePage() {
           <p className="text-muted-foreground">Chơi Ma sói qua voice với bạn bè</p>
         </div>
         {myRoom.data && (
-          <Button asChild variant="secondary" className="h-11">
-            <Link to={`/r/${myRoom.data.code}`}>Quay lại phòng {myRoom.data.code}</Link>
+          <Button
+            render={<Link to={`/r/${myRoom.data.code}`} />}
+            variant="secondary"
+            className="h-11"
+          >
+            Quay lại phòng {myRoom.data.code}
           </Button>
         )}
         <JoinRoomForm />
         <p className="text-sm text-muted-foreground">hoặc</p>
-        <Button asChild variant="outline" size="lg" className="h-11">
-          <Link to="/new">
-            <Plus aria-hidden /> Tạo phòng mới
-          </Link>
+        <Button render={<Link to="/new" />} variant="outline" size="lg" className="h-11">
+          <Plus aria-hidden /> Tạo phòng mới
         </Button>
       </main>
     </div>

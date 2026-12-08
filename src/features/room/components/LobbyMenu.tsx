@@ -19,16 +19,18 @@ export function LobbyMenu({
 }) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-11"
-          aria-label="Thêm tuỳ chọn"
-        >
-          <EllipsisVertical aria-hidden />
-        </Button>
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-11"
+            aria-label="Thêm tuỳ chọn"
+          />
+        }
+      >
+        <EllipsisVertical aria-hidden />
       </DialogTrigger>
       <DialogContent className="rounded-card">
         <DialogTitle className="font-display text-xl">Tuỳ chọn phòng</DialogTitle>

@@ -16,9 +16,7 @@ export function PlayerAvatar({
   return (
     <Avatar className={cn('size-12 border border-border', className)}>
       <AvatarImage src={url} alt={`Ảnh của ${name}`} referrerPolicy="no-referrer" loading="lazy" />
-      <AvatarFallback asChild>
-        <img src={DEFAULT_AVATAR} alt={`Ảnh của ${name}`} />
-      </AvatarFallback>
+      <AvatarFallback render={<img src={DEFAULT_AVATAR} alt={`Ảnh của ${name}`} />} />
     </Avatar>
   )
 }
