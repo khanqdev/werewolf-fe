@@ -31,7 +31,10 @@ describe('RoleCountsEditor', () => {
     const user = userEvent.setup()
     render(<Harness playing={20} initial={suggestRoles(20)} />)
     expect(screen.getByRole('button', { name: 'Tăng Ma sói' })).toBeDisabled()
-    expect(screen.getByRole('switch', { name: 'Sói nguyền' })).toBeDisabled()
+    expect(screen.getByRole('switch', { name: 'Sói nguyền' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     await user.click(screen.getByRole('switch', { name: 'Thợ săn' }))
     expect(screen.getByRole('button', { name: 'Tăng Ma sói' })).toBeEnabled()
     for (let i = 0; i < 4; i++)

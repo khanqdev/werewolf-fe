@@ -25,14 +25,16 @@ export function LeaveRoomButton({
   const [open, setOpen] = useState(false)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 border-wolf/50 bg-transparent text-wolf hover:bg-wolf-surface hover:text-wolf"
-        >
-          <DoorOpen aria-hidden /> Rời phòng
-        </Button>
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 border-wolf/50 bg-transparent text-wolf hover:bg-wolf-surface hover:text-wolf"
+          />
+        }
+      >
+        <DoorOpen aria-hidden /> Rời phòng
       </DialogTrigger>
       <DialogContent className="flex flex-col gap-4 rounded-card sm:h-[320px] sm:max-w-[480px]">
         <DialogHeader className="flex-1 justify-center gap-3">
@@ -45,10 +47,8 @@ export function LeaveRoomButton({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="ghost" className="h-11">
-              Ở lại
-            </Button>
+          <DialogClose render={<Button type="button" variant="ghost" className="h-11" />}>
+            Ở lại
           </DialogClose>
           <Button
             type="button"

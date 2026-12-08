@@ -69,10 +69,13 @@ export function CreateRoomPage() {
       <main className="mx-auto flex min-h-svh max-w-6xl flex-col lg:grid lg:grid-cols-2 lg:items-center lg:gap-10 lg:px-8">
         <div className="flex flex-col lg:col-start-1 lg:row-start-1 lg:self-stretch">
           <header className="flex items-center gap-3 p-4 lg:px-0">
-            <Button asChild variant="ghost" size="icon" className="size-11">
-              <Link to="/" aria-label="Về trang chủ">
-                <ArrowLeft aria-hidden />
-              </Link>
+            <Button
+              render={<Link to="/" aria-label="Về trang chủ" />}
+              variant="ghost"
+              size="icon"
+              className="size-11"
+            >
+              <ArrowLeft aria-hidden />
             </Button>
           </header>
           <RoleMoon className="mx-auto w-[120px] sm:w-[200px] lg:my-auto lg:w-[min(420px,100%)]" />

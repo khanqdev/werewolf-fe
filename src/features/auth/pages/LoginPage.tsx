@@ -11,10 +11,8 @@ export function LoginPage() {
 
   return (
     <main className="relative flex min-h-svh items-center justify-center p-6">
-      <Button asChild variant="ghost" className="absolute top-4 left-4 h-11">
-        <Link to="/">
-          <ArrowLeft aria-hidden /> Quay lại
-        </Link>
+      <Button render={<Link to="/" />} variant="ghost" className="absolute top-4 left-4 h-11">
+        <ArrowLeft aria-hidden /> Quay lại
       </Button>
       <section className="flex w-full max-w-sm flex-col gap-4 rounded-card border border-border bg-card p-6">
         <h1 className="font-display text-2xl font-bold">Đăng nhập</h1>

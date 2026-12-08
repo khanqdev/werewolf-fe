@@ -510,8 +510,8 @@ function LobbyError({ message }: { message: string }) {
       <p role="alert" className="text-lg">
         {message}
       </p>
-      <Button asChild variant="outline" className="h-11">
-        <Link to="/">Về trang chủ</Link>
+      <Button render={<Link to="/" />} variant="outline" className="h-11">
+        Về trang chủ
       </Button>
     </main>
   )

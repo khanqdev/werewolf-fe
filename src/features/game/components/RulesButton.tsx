@@ -18,10 +18,8 @@ const plain = (text: string) => text.replaceAll('**', '')
 export function RulesButton() {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" className="h-11">
-          <BookOpen aria-hidden /> Luật chơi
-        </Button>
+      <DialogTrigger render={<Button type="button" variant="outline" className="h-11" />}>
+        <BookOpen aria-hidden /> Luật chơi
       </DialogTrigger>
       <DialogContent className="max-h-[85svh] gap-5 overflow-y-auto rounded-card sm:max-w-xl">
         <DialogHeader>

@@ -69,8 +69,8 @@ function Game({ code, session }: { code: string; session: Session }) {
     return (
       <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
         <p role="alert">Không vào được ván này.</p>
-        <Button asChild variant="outline" className="h-11">
-          <Link to={`/r/${code}`}>Về phòng</Link>
+        <Button render={<Link to={`/r/${code}`} />} variant="outline" className="h-11">
+          Về phòng
         </Button>
       </main>
     )
