@@ -59,7 +59,7 @@ describe('RoomLobbyPage', () => {
     expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeDisabled()
     expect(screen.getByText('Cần thêm 6 người', { selector: '#start-hint' })).toBeInTheDocument()
 
-    expect(screen.getByLabelText('Quản trò')).toHaveValue('AUTO')
+    expect(screen.getByRole('combobox', { name: 'Quản trò' })).toHaveTextContent('Tự động')
   })
 
   it('host picks a narrator through PATCH settings; a person narrating does not count as player', async () => {
@@ -74,12 +74,13 @@ describe('RoomLobbyPage', () => {
     renderLobby()
 
     expect(await screen.findByRole('button', { name: 'Bắt đầu' })).toBeEnabled()
-    await userEvent.selectOptions(screen.getByLabelText('Quản trò'), 'b')
+    await userEvent.click(screen.getByRole('combobox', { name: 'Quản trò' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Người b' }))
 
     expect(
       await screen.findByText('Cần thêm 1 người', { selector: '#start-hint' }),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Quản trò')).toHaveValue('b')
+    expect(screen.getByRole('combobox', { name: 'Quản trò' })).toHaveTextContent('Người b')
     const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH')
     expect(JSON.parse(patch?.[1]?.body as string)).toEqual({
       narrator: { mode: 'PLAYER', playerId: 'b' },

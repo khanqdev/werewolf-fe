@@ -16,3 +16,6 @@ globalThis.ResizeObserver = class {
   unobserve() {}
   disconnect() {}
 }
+
+// cmdk scrolls the active item into view; jsdom lacks it.
+Element.prototype.scrollIntoView = () => {}

@@ -63,7 +63,11 @@ export function PlayerGrid({
                 <PlayerAvatar
                   name={p.displayName}
                   url={avatars.get(p.id) ?? ''}
-                  className={cn('size-12', !p.alive && 'grayscale')}
+                  className={cn(
+                    'size-12',
+                    !p.alive && 'grayscale',
+                    talking && 'ring-2 ring-speaking ring-offset-2 ring-offset-card',
+                  )}
                 />
                 <ReactionBubble playerId={p.id} />
               </span>
@@ -132,7 +136,6 @@ export function PlayerGrid({
           const tile = cn(
             'relative flex min-h-20 w-full items-center gap-3 rounded-card border bg-card p-3',
             selected ? 'border-primary ring-2 ring-primary' : 'border-border',
-            talking && 'ring-2 ring-speaking',
             silenced && 'border-dashed border-silenced bg-silenced-surface',
             !p.alive && 'opacity-60',
           )
