@@ -34,9 +34,9 @@ export function LeaveRoomButton({
           />
         }
       >
-        <DoorOpen aria-hidden /> Rời phòng
+        <DoorOpen aria-hidden /> <span className="hidden md:inline">Rời phòng</span>
       </DialogTrigger>
-      <DialogContent className="flex flex-col gap-4 rounded-card sm:h-[320px] sm:max-w-[480px]">
+      <DialogContent className="flex flex-col gap-4 rounded-card sm:h-80 sm:max-w-120">
         <DialogHeader className="flex-1 justify-center gap-3">
           <DoorOpen className="mx-auto size-10 text-wolf sm:mx-0" aria-hidden />
           <DialogTitle className="font-display text-2xl">Rời phòng?</DialogTitle>

@@ -28,7 +28,7 @@ export function JoinRoomForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex w-full max-w-md flex-col gap-2">
       <Label htmlFor="room-input">Mã phòng hoặc link mời</Label>
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-md:flex-col">
         <Input
           id="room-input"
           value={value}
@@ -39,7 +39,7 @@ export function JoinRoomForm() {
           placeholder="Nhập mã phòng hoặc dán link mời"
           aria-invalid={error !== null}
           aria-describedby={error ? 'room-input-error' : undefined}
-          className="h-11 flex-1 bg-card"
+          className="h-11 bg-card"
         />
         <Button type="submit" className="h-11">
           Vào phòng

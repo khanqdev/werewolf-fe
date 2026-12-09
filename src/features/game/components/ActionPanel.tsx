@@ -97,7 +97,7 @@ export function ActionPanel({
         <div>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             className="h-11"
             onClick={() =>
               send({
@@ -176,7 +176,7 @@ export function ActionPanel({
               : 'Ma sói thắng!'}{' '}
           <span className="font-sans text-sm font-normal text-muted-foreground">
             {canReplay
-              ? 'Cả phòng sẽ về sảnh, giữ nguyên số vai.'
+              ? 'Cả phòng sẽ về sảnh.'
               : 'Chờ chủ phòng chơi lại, hoặc phòng tự về sảnh sau ít giây.'}
           </span>
         </p>

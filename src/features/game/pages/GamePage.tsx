@@ -168,8 +168,10 @@ function Game({ code, session }: { code: string; session: Session }) {
             {PHASE_LABEL[phase]}
           </h1>
         </div>
-        <div className="flex items-center gap-3">
-          {g.endsAt && <Countdown endsAt={g.endsAt} className="font-mono text-lg tabular-nums" />}
+        <div className="flex w-full items-center gap-3">
+          {g.endsAt && (
+            <Countdown endsAt={g.endsAt} className="mr-auto font-mono text-lg tabular-nums" />
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -181,6 +183,7 @@ function Game({ code, session }: { code: string; session: Session }) {
           >
             {sound.on ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
           </Button>
+          <LockRoomButton code={code} locked={room.locked} />
           <RulesButton />
           <LeaveRoomButton
             inGame={phase !== 'ENDED' && !watching}
@@ -195,7 +198,7 @@ function Game({ code, session }: { code: string; session: Session }) {
 
       {isHost && (
         <section aria-label="Quản lý phòng" className="flex flex-wrap items-center gap-3">
-          <LockRoomButton code={code} locked={room.locked} />
+          {/* <LockRoomButton code={code} locked={room.locked} /> */}
           {phase !== 'ENDED' && (
             <NarratorSwitch
               code={code}
@@ -210,12 +213,6 @@ function Game({ code, session }: { code: string; session: Session }) {
         <p role="status" className="flex items-center gap-2 rounded-card bg-muted p-3 text-moon">
           <Eye className="size-4 shrink-0" aria-hidden /> Bạn đang xem với tư cách khán giả. Bạn
           thấy vai của mọi người, người chơi thì không.
-        </p>
-      )}
-      {!mine.isSpectator && !mine.isNarrator && !mine.alive && (
-        <p role="status" className="flex items-center gap-2 rounded-card bg-muted p-3">
-          <Skull className="size-4 shrink-0" aria-hidden /> Bạn đã bị loại. Bạn vẫn xem được và chat
-          ở kênh khán giả.
         </p>
       )}
       {mine.silenced && (

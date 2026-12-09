@@ -25,8 +25,7 @@ const TEAMS = [
 ] as const
 
 /** Design S1b grid: 1 column at 320px, 2 from 480px, 3 from 768px, 4 from 1024px. */
-export const CARD_GRID =
-  'grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+export const CARD_GRID = 'grid grid-cols-1 gap-2 grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
 
 /**
  * Role-assignment list (design S1b). The card total is the game size; the counter compares it with

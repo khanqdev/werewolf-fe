@@ -19,7 +19,7 @@ export function RulesButton() {
   return (
     <Dialog>
       <DialogTrigger render={<Button type="button" variant="outline" className="h-11" />}>
-        <BookOpen aria-hidden /> Luật chơi
+        <BookOpen aria-hidden /> <span className="hidden md:inline">Luật chơi</span>
       </DialogTrigger>
       <DialogContent className="max-h-[85svh] gap-5 overflow-y-auto rounded-card sm:max-w-xl">
         <DialogHeader>

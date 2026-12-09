@@ -21,7 +21,7 @@ export function LockRoomButton({ code, locked }: { code: string; locked: boolean
         }}
       >
         {locked ? <LockKeyhole aria-hidden /> : <LockKeyholeOpen aria-hidden />}
-        {locked ? 'Đã khoá phòng' : 'Khoá phòng'}
+        <span className="hidden md:inline">{locked ? 'Đã khoá phòng' : 'Khoá phòng'}</span>
       </Button>
       {lock.isError && (
         <span role="alert" className="text-sm text-destructive">

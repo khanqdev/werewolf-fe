@@ -116,7 +116,7 @@ export function PlayerGrid({
               )}
               {pickers.length > 0 && (
                 // Who picked this player, bottom-right (Kam's sketch); 20px avatars, each covering a quarter of the previous.
-                <span className="absolute right-2 bottom-2 flex -space-x-[5px]">
+                <span className="absolute right-2 bottom-2 flex -space-x-1.25">
                   <span className="sr-only">
                     {picks?.label}: {pickers.map((id) => names.get(id) ?? '?').join(', ')}
                   </span>
