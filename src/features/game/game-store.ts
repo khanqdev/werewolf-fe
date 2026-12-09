@@ -5,6 +5,7 @@ import {
   EVENT,
   NARRATOR_MODE,
   PHASE,
+  ROLE,
   type NarratorMode,
   type Phase,
   type ValueOf,
@@ -230,7 +231,8 @@ export function applyGameEvent(
         action: null,
         choice: null,
         curse: night ? false : s.curse,
-        wolfTargets: night ? [] : s.wolfTargets,
+        // Wolves' picks are visible only during the WEREWOLF step; any other step clears them.
+        wolfTargets: night || step !== ROLE.WEREWOLF ? [] : s.wolfTargets,
         // The silence lasts one day; a new night lifts it.
         me: night ? { ...s.me, silenced: false } : s.me,
         votes: phase === PHASE.DAY_VOTE ? null : s.votes,
