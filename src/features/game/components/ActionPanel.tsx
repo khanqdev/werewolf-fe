@@ -5,6 +5,7 @@ import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { useGameStore } from '../game-store'
 import { isWolf, NIGHT_PROMPT, roleLabel } from '../lib/labels'
+import { ACTION, NARRATOR_MODE, PHASE, ROLE, WINNER } from '@/lib/constants'
 
 type Send = (action: { type: string } & Record<string, unknown>) => boolean
 
@@ -25,24 +26,24 @@ export function ActionPanel({
   const { phase, me, action, choice } = g
   const canAct = me.alive && !me.isSpectator && !me.isNarrator && !me.silenced
 
-  const narratorTools = (me.isNarrator || (isHost && g.narrator.mode === 'AUTO')) && (
+  const narratorTools = (me.isNarrator || (isHost && g.narrator.mode === NARRATOR_MODE.AUTO)) && (
     <div className="flex flex-wrap gap-2">
-      {phase === 'DAY_DISCUSSION' && !me.silenced && (
+      {phase === PHASE.DAY_DISCUSSION && !me.silenced && (
         <Button
           type="button"
           variant="outline"
           className="h-11"
-          onClick={() => send({ type: 'SKIP_DISCUSSION' })}
+          onClick={() => send({ type: ACTION.SKIP_DISCUSSION })}
         >
           Bỏ qua thảo luận
         </Button>
       )}
-      {me.isNarrator && phase !== 'ENDED' && (
+      {me.isNarrator && phase !== PHASE.ENDED && (
         <Button
           type="button"
           variant="outline"
           className="h-11"
-          onClick={() => send({ type: 'ADVANCE_PHASE' })}
+          onClick={() => send({ type: ACTION.ADVANCE_PHASE })}
         >
           Chuyển pha
         </Button>
@@ -51,20 +52,20 @@ export function ActionPanel({
   )
 
   let body: React.ReactNode = null
-  if (phase === 'ROLE_REVEAL' && me.role) {
+  if (phase === PHASE.ROLE_REVEAL && me.role) {
     body = (
       <p>
         Bạn là <strong className="font-display">{roleLabel(me.role)}</strong>.
         {me.teammates.length > 0 &&
-          (me.role === 'MINION'
+          (me.role === ROLE.MINION
             ? ` Các Sói: ${me.teammates.map(nameOf).join(', ')}. Họ không biết bạn là ai.`
             : ` Đồng đội Sói: ${me.teammates.map(nameOf).join(', ')}.`)}
       </p>
     )
   } else if (
-    phase === 'NIGHT' &&
-    g.step === 'CURSED_WOLF' &&
-    action?.role === 'CURSED_WOLF' &&
+    phase === PHASE.NIGHT &&
+    g.step === ROLE.CURSED_WOLF &&
+    action?.role === ROLE.CURSED_WOLF &&
     action.constraints?.curseAvailable
   ) {
     // Own night step: the curse is a switch, there is no target to pick.
@@ -74,13 +75,17 @@ export function ActionPanel({
           id="curse"
           checked={g.curse}
           onCheckedChange={(on) => {
-            if (send({ type: 'CURSE', enabled: on })) useGameStore.getState().setCurse(on)
+            if (send({ type: ACTION.CURSE, enabled: on })) useGameStore.getState().setCurse(on)
           }}
         />
         <Label htmlFor="curse">Nguyền mục tiêu đêm nay thay vì giết (một lần mỗi ván)</Label>
       </div>
     )
-  } else if ((phase === 'NIGHT' || phase === 'HUNTER_SHOT') && action && action.role !== 'WITCH') {
+  } else if (
+    (phase === PHASE.NIGHT || phase === PHASE.HUNTER_SHOT) &&
+    action &&
+    action.role !== ROLE.WITCH
+  ) {
     body = (
       <div className="flex flex-col gap-2">
         <p className="font-medium">{NIGHT_PROMPT[action.role]}</p>
@@ -102,27 +107,27 @@ export function ActionPanel({
             className="h-11"
             onClick={() =>
               send({
-                type: action.role === 'HUNTER' ? 'HUNTER_SHOT' : 'NIGHT_TARGET',
+                type: action.role === ROLE.HUNTER ? ACTION.HUNTER_SHOT : ACTION.NIGHT_TARGET,
                 targetId: null,
               })
             }
           >
-            {action.role === 'HUNTER' ? 'Không bắn' : 'Bỏ lượt'}
+            {action.role === ROLE.HUNTER ? 'Không bắn' : 'Bỏ lượt'}
           </Button>
         </div>
       </div>
     )
-  } else if (phase === 'NIGHT_WITCH' && action?.role === 'WITCH') {
+  } else if (phase === PHASE.NIGHT_WITCH && action?.role === ROLE.WITCH) {
     body = <WitchPanel key={action.endsAt} nameOf={nameOf} send={send} />
-  } else if (phase === 'NIGHT' || phase === 'NIGHT_WITCH') {
+  } else if (phase === PHASE.NIGHT || phase === PHASE.NIGHT_WITCH) {
     body = (
       <p className="text-muted-foreground">
         {g.step ? `Đang thức: ${roleLabel(g.step)}…` : 'Làng đang ngủ…'}
       </p>
     )
-  } else if (phase === 'HUNTER_SHOT') {
+  } else if (phase === PHASE.HUNTER_SHOT) {
     body = <p className="text-muted-foreground">Thợ săn đang ngắm…</p>
-  } else if (phase === 'DAY_VOTE') {
+  } else if (phase === PHASE.DAY_VOTE) {
     body = canAct ? (
       <div className="flex flex-col gap-2">
         <p className="font-medium">Chạm vào người bạn muốn loại.</p>
@@ -135,7 +140,7 @@ export function ActionPanel({
             type="button"
             variant="outline"
             className="h-11"
-            onClick={() => send({ type: 'VOTE', targetId: null })}
+            onClick={() => send({ type: ACTION.VOTE, targetId: null })}
           >
             Bỏ phiếu trắng
           </Button>
@@ -147,7 +152,7 @@ export function ActionPanel({
         {g.votes && ` (đã bầu ${String(g.votes.votedCount)} người)`}…
       </p>
     )
-  } else if (phase === 'VOTE_RESULT' && g.voteResult) {
+  } else if (phase === PHASE.VOTE_RESULT && g.voteResult) {
     const { tally, blank, eliminated } = g.voteResult
     body = (
       <div className="flex flex-col gap-1 text-sm">
@@ -164,15 +169,15 @@ export function ActionPanel({
         </ul>
       </div>
     )
-  } else if (phase === 'ENDED' && g.ended) {
+  } else if (phase === PHASE.ENDED && g.ended) {
     // Host or narrator may send everyone back to the lobby now (the server also does after 15s).
     const canReplay = isHost || me.isNarrator
     body = (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-display text-xl font-bold">
-          {g.ended.winner === 'VILLAGERS'
+          {g.ended.winner === WINNER.VILLAGERS
             ? 'Dân làng thắng!'
-            : me.role === 'MINION'
+            : me.role === ROLE.MINION
               ? 'Phe Sói thắng, bạn cùng phe!'
               : 'Ma sói thắng!'}{' '}
           <span className="font-sans text-sm font-normal text-muted-foreground">
@@ -182,7 +187,11 @@ export function ActionPanel({
           </span>
         </p>
         {canReplay && (
-          <Button type="button" className="h-11" onClick={() => send({ type: 'ADVANCE_PHASE' })}>
+          <Button
+            type="button"
+            className="h-11"
+            onClick={() => send({ type: ACTION.ADVANCE_PHASE })}
+          >
             Chơi lại
           </Button>
         )}
@@ -190,7 +199,7 @@ export function ActionPanel({
     )
   }
 
-  if (me.role === 'SEER' && me.seerHistory.length > 0 && phase !== 'ROLE_PICK') {
+  if (me.role === ROLE.SEER && me.seerHistory.length > 0 && phase !== PHASE.ROLE_PICK) {
     body = (
       <>
         {body}
@@ -260,7 +269,7 @@ function WitchPanel({
           onClick={() => {
             setSent(
               send({
-                type: 'WITCH_ACTION',
+                type: ACTION.WITCH_ACTION,
                 heal: heal && canHeal,
                 poisonTargetId: potions.poison ? choice : null,
               }),

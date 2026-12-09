@@ -1,16 +1,17 @@
 import type { Role, RoleCounts } from '../api'
+import { ROLE, TEAM, type Team } from '@/lib/constants'
 
 /** GAME_RULES §2: wolves and villagers 1..∞, every other role is a 0/1 switch. Order = design S1. */
-export const ROLES: { role: Role; label: string; team: 'WOLF' | 'VILLAGE'; unique: boolean }[] = [
-  { role: 'WEREWOLF', label: 'Ma sói', team: 'WOLF', unique: false },
-  { role: 'CURSED_WOLF', label: 'Sói nguyền', team: 'WOLF', unique: true },
-  { role: 'MINION', label: 'Kẻ phản bội', team: 'WOLF', unique: true },
-  { role: 'VILLAGER', label: 'Dân làng', team: 'VILLAGE', unique: false },
-  { role: 'SEER', label: 'Tiên tri', team: 'VILLAGE', unique: true },
-  { role: 'BODYGUARD', label: 'Bảo vệ', team: 'VILLAGE', unique: true },
-  { role: 'WITCH', label: 'Phù thủy', team: 'VILLAGE', unique: true },
-  { role: 'HUNTER', label: 'Thợ săn', team: 'VILLAGE', unique: true },
-  { role: 'SILENCER', label: 'Pháp sư câm lặng', team: 'VILLAGE', unique: true },
+export const ROLES: { role: Role; label: string; team: Team; unique: boolean }[] = [
+  { role: ROLE.WEREWOLF, label: 'Ma sói', team: TEAM.WOLF, unique: false },
+  { role: ROLE.CURSED_WOLF, label: 'Sói nguyền', team: TEAM.WOLF, unique: true },
+  { role: ROLE.MINION, label: 'Kẻ phản bội', team: TEAM.WOLF, unique: true },
+  { role: ROLE.VILLAGER, label: 'Dân làng', team: TEAM.VILLAGE, unique: false },
+  { role: ROLE.SEER, label: 'Tiên tri', team: TEAM.VILLAGE, unique: true },
+  { role: ROLE.BODYGUARD, label: 'Bảo vệ', team: TEAM.VILLAGE, unique: true },
+  { role: ROLE.WITCH, label: 'Phù thủy', team: TEAM.VILLAGE, unique: true },
+  { role: ROLE.HUNTER, label: 'Thợ săn', team: TEAM.VILLAGE, unique: true },
+  { role: ROLE.SILENCER, label: 'Pháp sư câm lặng', team: TEAM.VILLAGE, unique: true },
 ]
 
 export type RoleInfo = (typeof ROLES)[number]
@@ -89,7 +90,7 @@ export const MAX_TOTAL = 20
  */
 export function roleCountsError(counts: RoleCounts): string | null {
   const total = totalRoles(counts)
-  if (count(counts, 'WEREWOLF') < 1 || count(counts, 'VILLAGER') < 1)
+  if (count(counts, ROLE.WEREWOLF) < 1 || count(counts, ROLE.VILLAGER) < 1)
     return 'Cần ít nhất 1 Ma sói và 1 Dân làng'
   if (total < MIN_TOTAL || total > MAX_TOTAL)
     return `Cần từ ${String(MIN_TOTAL)} đến ${String(MAX_TOTAL)} vai`

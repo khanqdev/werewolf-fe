@@ -3,13 +3,19 @@ import { ConnectionState, Room, RoomEvent, Track } from 'livekit-client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getRtcToken } from '@/features/room/api'
 import { ApiError } from '@/lib/api'
-import type { Channel, VoiceRules } from './voice-rules'
+import type { VoiceRules } from './voice-rules'
+import {
+  MIC_ERROR,
+  VOICE_CHANNEL,
+  VOICE_STATUS,
+  type MicError,
+  type VoiceChannel,
+  type VoiceStatus,
+} from '@/lib/constants'
 
-export type VoiceStatus =
-  'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'unavailable'
-export type MicError = 'denied' | 'no-device' | null
+export type { MicError, VoiceStatus }
 
-const CHANNELS: Channel[] = ['main', 'wolves']
+const CHANNELS: VoiceChannel[] = [VOICE_CHANNEL.main, VOICE_CHANNEL.wolves]
 
 const setMuted = (els: Set<HTMLMediaElement>, muted: boolean) => {
   for (const el of els) el.muted = muted
@@ -37,7 +43,7 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
   const [audioBlocked, setAudioBlocked] = useState(false)
   const [wantMic, setWantMic] = useState(false)
   const [micError, setMicError] = useState<MicError>(null)
-  const audioEls = useRef<Record<Channel, Set<HTMLMediaElement>>>({
+  const audioEls = useRef<Record<VoiceChannel, Set<HTMLMediaElement>>>({
     main: new Set(),
     wolves: new Set(),
   })
@@ -46,7 +52,7 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
   const { data } = token
   // Constructing a Room has no side effects; the effect below connects and tears it down.
   // `attempt` makes a retry build fresh rooms.
-  const rooms = useMemo<Partial<Record<Channel, Room>>>(() => {
+  const rooms = useMemo<Partial<Record<VoiceChannel, Room>>>(() => {
     return data ? { main: new Room(), ...(data.wolfRoom && { wolves: new Room() }) } : {}
   }, [data])
   const serverCanPublish =
@@ -54,7 +60,7 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
   useEffect(() => {
     if (!data) return
     const next = rooms
-    const talking: Record<Channel, string[]> = { main: [], wolves: [] }
+    const talking: Record<VoiceChannel, string[]> = { main: [], wolves: [] }
     const els = audioEls.current
     const joinedRooms = CHANNELS.flatMap((ch) => {
       const room = next[ch]
@@ -77,7 +83,7 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
       room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
         setAudioBlocked(!room.canPlaybackAudio)
       })
-      if (ch === 'main') {
+      if (ch === VOICE_CHANNEL.main) {
         // Whose mic is live in the main channel (shown next to each name; the host may mute it).
         const syncMics = () => {
           const everyone = [room.localParticipant, ...room.remoteParticipants.values()]
@@ -139,7 +145,9 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
       room.localParticipant.setMicrophoneEnabled(ch === target).catch((e: unknown) => {
         if (ch !== target) return
         setMicError(
-          e instanceof DOMException && e.name === 'NotAllowedError' ? 'denied' : 'no-device',
+          e instanceof DOMException && e.name === 'NotAllowedError'
+            ? MIC_ERROR.denied
+            : MIC_ERROR.noDevice,
         )
         setWantMic(false)
       })
@@ -151,13 +159,14 @@ export function useVoice(code: string, active: boolean, tokenKey: string, rules:
     setWantMic((v) => !v)
   }, [])
 
-  let status: VoiceStatus = 'connecting'
-  if (token.error instanceof ApiError && token.error.status === 503) status = 'unavailable'
-  else if (token.isError) status = 'disconnected'
+  let status: VoiceStatus = VOICE_STATUS.connecting
+  if (token.error instanceof ApiError && token.error.status === 503)
+    status = VOICE_STATUS.unavailable
+  else if (token.isError) status = VOICE_STATUS.disconnected
   else if (data) {
-    if (state === ConnectionState.Connected) status = 'connected'
-    else if (state === ConnectionState.Reconnecting) status = 'reconnecting'
-    else if (state === ConnectionState.Disconnected) status = 'disconnected'
+    if (state === ConnectionState.Connected) status = VOICE_STATUS.connected
+    else if (state === ConnectionState.Reconnecting) status = VOICE_STATUS.reconnecting
+    else if (state === ConnectionState.Disconnected) status = VOICE_STATUS.disconnected
   }
 
   return {
