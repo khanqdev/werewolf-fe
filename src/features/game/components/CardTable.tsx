@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Player } from '@/features/room/api'
 import { PlayerAvatar } from '@/features/room/components/PlayerAvatar'
-import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
 import { ROLE_BY_ID } from '@/features/room/lib/roles'
 import { useRoomStore } from '@/features/room/room-store'
 import { cn } from '@/lib/utils'
@@ -12,6 +11,9 @@ import { Countdown } from './Countdown'
 import { RoleCard } from './RoleCard'
 import { CARD_BACK } from '../lib/card-styles'
 import { useGameStore } from '../game-store'
+
+const CARD_W = 88 // px; >= 44 touch target
+const CARD_H = Math.round((CARD_W * 7) / 5)
 
 const PICK_ERRORS: Record<string, string> = {
   CARD_TAKEN: 'Thẻ này vừa có người chọn, chọn thẻ khác nhé.',
@@ -44,6 +46,9 @@ export function CardTable({
   const actionError = useRoomStore((s) => s.actionError)
   const [sealed, setSealed] = useState(false)
   const [back, setBack] = useState(false)
+  const n = cards.length
+  // ring radius so neighbouring cards keep a ~20% gap
+  const radius = Math.max(120, Math.round((CARD_W / 2 / Math.tan(Math.PI / Math.max(n, 3))) * 1.2))
   const taken = cards.filter((p) => p !== null).length
   const byId = (id: string) => players.find((p) => p.id === id)
   const roleLabel = myRole ? ROLE_BY_ID[myRole].label : undefined
@@ -72,64 +77,82 @@ export function CardTable({
         />
       )}
 
-      <ul aria-label="Bàn thẻ" className={CARD_GRID}>
-        {cards.map((pickerId, i) => {
-          const mine = i === myCard
-          const picker = pickerId ? byId(pickerId) : undefined // '' = taken, picker unknown (after a sync)
-          const open = mine && roleLabel && !sealed
-          const locked = spectator || pickerId !== null || myCard !== null
-          const label = mine
-            ? `Thẻ số ${String(i + 1)}, thẻ của bạn${open ? `: ${roleLabel}` : ''}`
-            : pickerId !== null
-              ? `Thẻ số ${String(i + 1)}, ${picker?.displayName ?? 'một người'} đã chọn`
-              : `Thẻ số ${String(i + 1)}, còn trống`
-          return (
-            <li key={i}>
-              <button
-                type="button"
-                aria-label={label}
-                aria-disabled={locked && !mine}
-                onClick={() => {
-                  if (mine) {
-                    setSealed((s) => !s)
-                    setBack(false)
-                  } else if (!locked) pick(i)
+      <div className="overflow-x-clip py-4 [perspective:1100px]" style={{ height: CARD_H + 32 }}>
+        <ul
+          aria-label="Bàn thẻ"
+          className="relative mx-auto animate-ring-spin [transform-style:preserve-3d] focus-within:[animation-play-state:paused] hover:[animation-play-state:paused] active:[animation-play-state:paused]"
+          style={
+            {
+              width: CARD_W,
+              height: CARD_H,
+              '--ring-r': `${String(radius)}px`,
+            } as React.CSSProperties
+          }
+        >
+          {cards.map((pickerId, i) => {
+            const mine = i === myCard
+            const picker = pickerId ? byId(pickerId) : undefined // '' = taken, picker unknown (after a sync)
+            const open = mine && roleLabel && !sealed
+            const locked = spectator || pickerId !== null || myCard !== null
+            const label = mine
+              ? `Thẻ số ${String(i + 1)}, thẻ của bạn${open ? `: ${roleLabel}` : ''}`
+              : pickerId !== null
+                ? `Thẻ số ${String(i + 1)}, ${picker?.displayName ?? 'một người'} đã chọn`
+                : `Thẻ số ${String(i + 1)}, còn trống`
+            return (
+              <li
+                key={i}
+                className="absolute inset-0 [backface-visibility:hidden]"
+                style={{
+                  transform: `rotateY(${String((360 / n) * i)}deg) translateZ(${String(radius)}px)`,
                 }}
-                className={cn(
-                  CARD_BACK,
-                  'flex aspect-[5/7] w-full max-w-80 min-w-11 flex-col items-center justify-center gap-1 p-1 transition-opacity',
-                  pickerId !== null && !mine && 'opacity-50',
-                  mine && 'ring-2 ring-primary',
-                  !locked && 'hover:border-[var(--rc-gold)]',
-                )}
               >
-                {open ? (
-                  <span className="font-display text-sm font-bold sm:text-base">{roleLabel}</span>
-                ) : picker ? (
-                  <>
-                    <PlayerAvatar
-                      name={picker.displayName}
-                      url={picker.avatarUrl}
-                      className="size-8"
-                    />
-                    <span className="max-w-full truncate text-xs text-[var(--rc-text)]">
-                      {mine ? 'Bạn' : picker.displayName}
-                    </span>
-                  </>
-                ) : (
-                  <Moon className="size-6" aria-hidden />
-                )}
-                <span
-                  className="absolute top-1 left-1.5 text-[10px] text-[var(--rc-gold-dim)]"
-                  aria-hidden
+                <button
+                  type="button"
+                  aria-label={label}
+                  aria-disabled={locked && !mine}
+                  onClick={() => {
+                    if (mine) {
+                      setSealed((s) => !s)
+                      setBack(false)
+                    } else if (!locked) pick(i)
+                  }}
+                  className={cn(
+                    CARD_BACK,
+                    'flex size-full flex-col items-center justify-center gap-1 p-1 transition-opacity',
+                    pickerId !== null && !mine && 'opacity-50',
+                    mine && 'ring-2 ring-primary',
+                    !locked && 'hover:border-[var(--rc-gold)]',
+                  )}
                 >
-                  {i + 1}
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+                  {open ? (
+                    <span className="font-display text-sm font-bold sm:text-base">{roleLabel}</span>
+                  ) : picker ? (
+                    <>
+                      <PlayerAvatar
+                        name={picker.displayName}
+                        url={picker.avatarUrl}
+                        className="size-8"
+                      />
+                      <span className="max-w-full truncate text-xs text-[var(--rc-text)]">
+                        {mine ? 'Bạn' : picker.displayName}
+                      </span>
+                    </>
+                  ) : (
+                    <Moon className="size-6" aria-hidden />
+                  )}
+                  <span
+                    className="absolute top-1 left-1.5 text-[10px] text-[var(--rc-gold-dim)]"
+                    aria-hidden
+                  >
+                    {i + 1}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
 
       <div aria-live="polite" className="flex flex-col items-start gap-2 text-sm">
         {error && (
