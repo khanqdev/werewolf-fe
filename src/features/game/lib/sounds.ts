@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Phase } from '../game-store'
+import { PHASE } from '@/lib/constants'
 
 export type Sound = 'howl' | 'dawn' | 'toll'
 
@@ -9,8 +10,8 @@ type Moment = { phase: Phase | null; dead: number }
 export function soundsFor(prev: Moment, next: Moment): Sound[] {
   const out: Sound[] = []
   if (next.phase !== prev.phase) {
-    if (next.phase === 'NIGHT') out.push('howl')
-    if (next.phase === 'DAY_ANNOUNCE') out.push('dawn')
+    if (next.phase === PHASE.NIGHT) out.push('howl')
+    if (next.phase === PHASE.DAY_ANNOUNCE) out.push('dawn')
   }
   if (prev.phase !== null && next.dead > prev.dead) out.push('toll')
   return out

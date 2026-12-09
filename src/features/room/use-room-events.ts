@@ -6,6 +6,7 @@ import { getAccessToken } from '@/lib/api'
 import { env } from '@/lib/env'
 import type { RoomDetail } from './api'
 import { useRoomStore } from './room-store'
+import { CHAT_CHANNEL, EVENT, type ChatChannel } from '@/lib/constants'
 
 const WS_URL = `${env.apiUrl.replace(/^http/, 'ws')}/ws`
 
@@ -17,19 +18,19 @@ export function dispatchServerEvent(event: ServerEvent) {
   const meId = useAuthStore.getState().user?.id
   const room = useRoomStore.getState()
   const game = useGameStore.getState()
-  if (event.type === 'ROOM_SNAPSHOT') {
+  if (event.type === EVENT.ROOM_SNAPSHOT) {
     const snap = event.payload as { room: RoomDetail; game: Parameters<typeof fromSnapshot>[0] }
     room.setRoom(snap.room)
     game.load(fromSnapshot(snap.game, meId))
     return
   }
-  if (event.type === 'RETURNED_TO_LOBBY') {
+  if (event.type === EVENT.RETURNED_TO_LOBBY) {
     room.setRoom((event.payload as { room: RoomDetail }).room)
     game.reset()
     return
   }
   if (GAME_EVENTS.has(event.type)) game.apply(event, meId)
-  if (event.type === 'PLAYER_LEFT') {
+  if (event.type === EVENT.PLAYER_LEFT) {
     const { playerId, kicked } = event.payload as { playerId: string; kicked?: boolean }
     if (kicked && playerId === meId) room.setKicked()
   }
@@ -68,7 +69,7 @@ export function useRoomEvents(code: string, enabled: boolean) {
         }
         const onEvent = (message: { body: string }) => {
           const event = JSON.parse(message.body) as ServerEvent
-          if (event.type === 'ROOM_SNAPSHOT')
+          if (event.type === EVENT.ROOM_SNAPSHOT)
             lastSeq = (event.payload as { publicSeq: number }).publicSeq
           else if (typeof event.seq === 'number') {
             if (lastSeq >= 0 && event.seq > lastSeq + 1) sync()
@@ -103,7 +104,7 @@ export function useRoomEvents(code: string, enabled: boolean) {
     [code],
   )
   const sendChat = useCallback(
-    (text: string, channel: 'ROOM' | 'SPECTATOR' = 'ROOM') => publish('chat', { text, channel }),
+    (text: string, channel: ChatChannel = CHAT_CHANNEL.ROOM) => publish('chat', { text, channel }),
     [publish],
   )
   const sendAction = useCallback(

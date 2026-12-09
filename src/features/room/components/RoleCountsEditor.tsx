@@ -18,10 +18,11 @@ import {
 } from '../lib/roles'
 import { RoleBadge } from './RoleBadge'
 import { Stepper } from './Stepper'
+import { TEAM } from '@/lib/constants'
 
 const TEAMS = [
-  { team: 'WOLF', label: 'Phe Ma sói', dot: 'bg-wolf' },
-  { team: 'VILLAGE', label: 'Phe Dân làng', dot: 'bg-village' },
+  { team: TEAM.WOLF, label: 'Phe Ma sói', dot: 'bg-wolf' },
+  { team: TEAM.VILLAGE, label: 'Phe Dân làng', dot: 'bg-village' },
 ] as const
 
 /** Design S1b grid: 1 column at 320px, 2 from 480px, 3 from 768px, 4 from 1024px. */
@@ -123,7 +124,7 @@ export function RoleCountsEditor({
           <ul className={compact ? 'grid grid-cols-2 gap-2' : CARD_GRID}>
             {ROLES.filter((r) => r.team === team).map(({ role, label: name, unique }) => {
               const n = count(value, role)
-              const wolf = team === 'WOLF'
+              const wolf = team === TEAM.WOLF
               return (
                 <li
                   key={role}

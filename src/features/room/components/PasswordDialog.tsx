@@ -14,6 +14,7 @@ import { ApiError } from '@/lib/api'
 import { getRoomSummary, joinRoom, type RoomDetail } from '../api'
 import { saveRoomPassword } from '../lib/room-password'
 import { PasswordInput } from './PasswordInput'
+import { ERROR_CODE } from '@/lib/constants'
 
 const LOCK_SECONDS = 30 // BE: 5 wrong tries in 30s lock the user out for 30s
 
@@ -57,14 +58,14 @@ export function PasswordDialog({
       onJoined(room)
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
+      if (error instanceof ApiError && error.code === ERROR_CODE.RATE_LIMITED) {
         setNow(Date.now())
         setLockedUntil(Date.now() + LOCK_SECONDS * 1000)
       }
     },
   })
 
-  const wrong = join.error instanceof ApiError && join.error.code === 'WRONG_PASSWORD'
+  const wrong = join.error instanceof ApiError && join.error.code === ERROR_CODE.WRONG_PASSWORD
   const otherError = join.isError && !wrong && !secondsLeft
   const message = secondsLeft
     ? `Thử lại sau ${String(secondsLeft)} giây`

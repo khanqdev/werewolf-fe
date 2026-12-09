@@ -28,6 +28,7 @@ import { RoleCard } from '../components/RoleCard'
 import { useGameStore } from '../game-store'
 import { isChatPhase, isNightPhase, isWolf, PHASE_LABEL } from '../lib/labels'
 import { useGameSounds } from '../lib/sounds'
+import { ACTION, CHAT_CHANNEL, PHASE, ROLE, ROOM_STATUS } from '@/lib/constants'
 
 /** Game screen (design S2/S3, C1–C3, W6–W9), driven by server events. */
 export function GamePage() {
@@ -47,7 +48,7 @@ function Game({ code, session }: { code: string; session: Session }) {
   const sound = useGameSounds(g.phase, g.players.filter((p) => !p.alive).length)
 
   // RETURNED_TO_LOBBY (or opening /play when no game runs) goes back to the role-assignment screen.
-  const backInLobby = room?.status === 'LOBBY' && g.phase === null
+  const backInLobby = room?.status === ROOM_STATUS.LOBBY && g.phase === null
   useEffect(() => {
     if (backInLobby) void navigate(`/r/${code}`, { replace: true })
   }, [backInLobby, code, navigate])
@@ -98,27 +99,31 @@ function Game({ code, session }: { code: string; session: Session }) {
   const blocked = action?.constraints?.cannotProtect ?? action?.constraints?.cannotSilence
   let selectable: ((id: string) => boolean) | undefined
   let onSelect: ((id: string) => void) | undefined
-  if (action && (phase === 'NIGHT' || phase === 'HUNTER_SHOT' || phase === 'NIGHT_WITCH')) {
-    const canPick = action.role !== 'WITCH' || action.constraints?.potions?.poison === true
+  if (
+    action &&
+    (phase === PHASE.NIGHT || phase === PHASE.HUNTER_SHOT || phase === PHASE.NIGHT_WITCH)
+  ) {
+    const canPick = action.role !== ROLE.WITCH || action.constraints?.potions?.poison === true
     selectable = (id) => canPick && candidates.has(id) && id !== blocked
     onSelect = (id) => {
       const target = g.choice === id ? null : id
-      if (action.role === 'WITCH') useGameStore.getState().setChoice(target)
+      if (action.role === ROLE.WITCH) useGameStore.getState().setChoice(target)
       else
         sendAction({
-          type: action.role === 'HUNTER' ? 'HUNTER_SHOT' : 'NIGHT_TARGET',
+          type: action.role === ROLE.HUNTER ? ACTION.HUNTER_SHOT : ACTION.NIGHT_TARGET,
           targetId: target,
         })
     }
-  } else if (phase === 'DAY_VOTE' && mine.alive && !mine.silenced && !watching) {
+  } else if (phase === PHASE.DAY_VOTE && mine.alive && !mine.silenced && !watching) {
     selectable = (id) => id !== me?.id && g.players.some((p) => p.id === id && p.alive)
-    onSelect = (id) => sendAction({ type: 'VOTE', targetId: g.choice === id ? null : id })
+    onSelect = (id) => sendAction({ type: ACTION.VOTE, targetId: g.choice === id ? null : id })
   }
 
   const tags = new Map<string, string>()
   // The Minion gets the wolves as teammates too, but they do not know it back (GAME_RULES §2).
-  if (isWolf(mine.role) || mine.role === 'MINION')
-    for (const id of mine.teammates) tags.set(id, mine.role === 'MINION' ? '🐺 Sói' : '🐺 Đồng đội')
+  if (isWolf(mine.role) || mine.role === ROLE.MINION)
+    for (const id of mine.teammates)
+      tags.set(id, mine.role === ROLE.MINION ? '🐺 Sói' : '🐺 Đồng đội')
   for (const r of mine.seerHistory)
     tags.set(r.targetId, r.isWerewolf ? '🔍 là Sói' : '🔍 không phải Sói')
   if (g.view)
@@ -132,10 +137,10 @@ function Game({ code, session }: { code: string; session: Session }) {
     if (targetId) pickedBy.set(targetId, [...(pickedBy.get(targetId) ?? []), by])
   }
   let picks: { by: Map<string, string[]>; label: string; ring: string } | undefined
-  if (phase === 'NIGHT') {
+  if (phase === PHASE.NIGHT) {
     for (const t of g.wolfTargets) if (t.wolfId !== me?.id) add(t.targetId, t.wolfId)
     picks = { by: pickedBy, label: 'Sói chọn', ring: 'ring-wolf' }
-  } else if (phase === 'DAY_VOTE' || phase === 'VOTE_RESULT') {
+  } else if (phase === PHASE.DAY_VOTE || phase === PHASE.VOTE_RESULT) {
     for (const v of g.voteTargets) add(v.targetId, v.voterId)
     picks = { by: pickedBy, label: 'Bỏ phiếu', ring: 'ring-primary' }
   }
@@ -148,7 +153,7 @@ function Game({ code, session }: { code: string; session: Session }) {
         : !isChatPhase(phase)
           ? 'Làng đang ngủ, chưa chat được'
           : null
-  const wolfChatOpen = isWolf(mine.role) && mine.alive && phase === 'NIGHT'
+  const wolfChatOpen = isWolf(mine.role) && mine.alive && phase === PHASE.NIGHT
 
   return (
     <main
@@ -186,7 +191,7 @@ function Game({ code, session }: { code: string; session: Session }) {
           <LockRoomButton code={code} locked={room.locked} />
           <RulesButton />
           <LeaveRoomButton
-            inGame={phase !== 'ENDED' && !watching}
+            inGame={phase !== PHASE.ENDED && !watching}
             onLeave={() => {
               void leaveRoom(code).finally(() => void navigate('/'))
             }}
@@ -199,7 +204,7 @@ function Game({ code, session }: { code: string; session: Session }) {
       {isHost && (
         <section aria-label="Quản lý phòng" className="flex flex-wrap items-center gap-3">
           {/* <LockRoomButton code={code} locked={room.locked} /> */}
-          {phase !== 'ENDED' && (
+          {phase !== PHASE.ENDED && (
             <NarratorSwitch
               code={code}
               narratorId={g.narrator.playerId}
@@ -229,11 +234,11 @@ function Game({ code, session }: { code: string; session: Session }) {
 
       <ActionPanel nameOf={nameOf} isHost={isHost} send={sendAction} />
 
-      {phase === 'ROLE_PICK' ? (
+      {phase === PHASE.ROLE_PICK ? (
         <CardTable
           players={room.players}
           spectator={watching}
-          pick={(index) => sendAction({ type: 'PICK_CARD', index })}
+          pick={(index) => sendAction({ type: ACTION.PICK_CARD, index })}
         />
       ) : (
         // Design sketch (Kam 04/12): my role card on the left, the other players beside it.
@@ -262,7 +267,7 @@ function Game({ code, session }: { code: string; session: Session }) {
               {/* My tile is hidden, so who picked me shows here instead. */}
               {me && picks && (picks.by.get(me.id)?.length ?? 0) > 0 && (
                 <p className="flex flex-wrap items-center justify-center gap-2 text-sm">
-                  <span>{phase === 'NIGHT' ? 'Đồng đội Sói chọn bạn:' : 'Đang bầu bạn:'}</span>
+                  <span>{phase === PHASE.NIGHT ? 'Đồng đội Sói chọn bạn:' : 'Đang bầu bạn:'}</span>
                   {picks.by.get(me.id)?.map((id) => (
                     <span key={id} className="inline-flex items-center gap-1">
                       <PlayerAvatar
@@ -312,7 +317,7 @@ function Game({ code, session }: { code: string; session: Session }) {
             title="Chat khán giả"
             players={room.players}
             messages={g.spectatorChat}
-            send={(text) => sendChat(text, 'SPECTATOR')}
+            send={(text) => sendChat(text, CHAT_CHANNEL.SPECTATOR)}
             placeholder="Nhắn cho khán giả và người đã loại…"
           />
         )}
@@ -321,7 +326,7 @@ function Game({ code, session }: { code: string; session: Session }) {
             title="Chat Sói"
             players={room.players}
             messages={g.wolfChat}
-            send={(text) => sendAction({ type: 'WOLF_CHAT', text })}
+            send={(text) => sendAction({ type: ACTION.WOLF_CHAT, text })}
             disabledReason={wolfChatOpen ? null : 'Bầy Sói chỉ nói chuyện ban đêm'}
             placeholder="Nhắn cho bầy Sói…"
           />

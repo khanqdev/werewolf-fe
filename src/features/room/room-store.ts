@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { roleLabel } from '@/features/game/lib/labels'
 import type { Player, Role, RoomDetail, RoomSettings } from './api'
+import { EVENT, ROOM_STATUS } from '@/lib/constants'
 
 /** Public room events from `/topic/rooms/{code}` that the lobby cares about (WEBSOCKET.md). */
 export type RoomEvent =
@@ -50,34 +51,34 @@ function withPlayers(room: RoomDetail, players: Player[], hostId = room.hostId):
 export function applyRoomEvent(room: RoomDetail, event: { type: string; payload: unknown }) {
   const e = event as RoomEvent
   switch (e.type) {
-    case 'PLAYER_JOINED': {
+    case EVENT.PLAYER_JOINED: {
       const others = room.players.filter((p) => p.id !== e.payload.player.id)
       return withPlayers(room, [...others, e.payload.player])
     }
-    case 'PLAYER_LEFT':
+    case EVENT.PLAYER_LEFT:
       return withPlayers(
         room,
         room.players.filter((p) => p.id !== e.payload.playerId),
         e.payload.newHostId ?? room.hostId,
       )
-    case 'PLAYER_CONNECTION':
+    case EVENT.PLAYER_CONNECTION:
       return {
         ...room,
         players: room.players.map((p) =>
           p.id === e.payload.playerId ? { ...p, connected: e.payload.connected } : p,
         ),
       }
-    case 'SETTINGS_UPDATED':
+    case EVENT.SETTINGS_UPDATED:
       return {
         ...room,
         settings: e.payload.settings,
         maxPlayers: e.payload.settings.maxPlayers,
       }
-    case 'GAME_STARTED':
-      return { ...room, status: 'IN_GAME' as const }
-    case 'ROOM_LOCKED':
+    case EVENT.GAME_STARTED:
+      return { ...room, status: ROOM_STATUS.IN_GAME }
+    case EVENT.ROOM_LOCKED:
       return { ...room, locked: e.payload.locked }
-    case 'NARRATOR_CHANGED': {
+    case EVENT.NARRATOR_CHANGED: {
       // The new narrator stops spectating; a person who narrated before starts.
       const { playerId, previousId } = e.payload
       return withPlayers(
@@ -149,10 +150,10 @@ export const useRoomStore = create<RoomState>()((set) => ({
   },
   applyEvent: (event) => {
     set((s) => {
-      if (event.type === 'CHAT_MESSAGE')
+      if (event.type === EVENT.CHAT_MESSAGE)
         return { chat: [...s.chat, event.payload as ChatMessage].slice(-CHAT_LIMIT) }
       // A new game starts with an empty narrator box and no lobby lines from the narrator.
-      if (event.type === 'GAME_STARTED') {
+      if (event.type === EVENT.GAME_STARTED) {
         const narratorId = (event.payload as { narrator?: { playerId: string | null } } | null)
           ?.narrator?.playerId
         return {
@@ -161,12 +162,12 @@ export const useRoomStore = create<RoomState>()((set) => ({
           room: s.room && applyRoomEvent(s.room, event),
         }
       }
-      if (event.type === 'REACTION') {
+      if (event.type === EVENT.REACTION) {
         const { fromId, emoji } = event.payload as { fromId: string; emoji: string }
         const n = (s.reactions[fromId]?.n ?? 0) + 1
         return { reactions: { ...s.reactions, [fromId]: { emoji, n } } }
       }
-      if (event.type === 'NARRATOR_MESSAGE')
+      if (event.type === EVENT.NARRATOR_MESSAGE)
         return {
           narration: [
             ...s.narration,

@@ -5,6 +5,7 @@ import { joinRoom, type RoomDetail } from './api'
 import { readRoomPassword, saveRoomPassword } from './lib/room-password'
 import { useRoomStore } from './room-store'
 import { useRoomEvents } from './use-room-events'
+import { ERROR_CODE } from '@/lib/constants'
 
 /**
  * Joins (or rejoins) the room and keeps it live over STOMP; shared by the lobby and game screens.
@@ -23,7 +24,7 @@ export function useJoinedRoom(code: string) {
         setRoom(detail)
         return detail
       } catch (error) {
-        if (password && error instanceof ApiError && error.code === 'WRONG_PASSWORD')
+        if (password && error instanceof ApiError && error.code === ERROR_CODE.WRONG_PASSWORD)
           saveRoomPassword(code, null)
         throw error
       }

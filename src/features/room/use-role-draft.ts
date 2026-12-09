@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { updateSettings, type RoleCounts } from './api'
 import { roomSizeFor } from './lib/roles'
 import { useRoomStore } from './room-store'
+import { NARRATOR_MODE } from '@/lib/constants'
 
 /**
  * The host edits role counts locally; the whole object is saved 400ms after the last tap, so quick
@@ -17,7 +18,7 @@ export function useRoleDraft(code: string) {
       // Design S1b: the card total is the game size, so the room fills up at exactly that many.
       const current = useRoomStore.getState().room
       const members = current?.players.filter((p) => !p.isSpectator).length ?? 0
-      const humanNarrator = current?.settings.narrator.mode !== 'AUTO'
+      const humanNarrator = current?.settings.narrator.mode !== NARRATOR_MODE.AUTO
       return updateSettings(code, {
         roleCounts,
         maxPlayers: roomSizeFor(roleCounts, members, humanNarrator),

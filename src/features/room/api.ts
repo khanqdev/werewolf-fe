@@ -1,27 +1,19 @@
 import { api } from '@/lib/api'
+import type { NarratorMode, Role, RoleDealing, RoomStatus } from '@/lib/constants'
 
 // Types mirror werewolf-be docs/api/REST.md.
 export type Narrator = {
-  mode: 'AUTO' | 'RANDOM' | 'PLAYER'
+  mode: NarratorMode
   playerId: string | null
 }
 
-export type Role =
-  | 'WEREWOLF'
-  | 'CURSED_WOLF'
-  | 'SEER'
-  | 'BODYGUARD'
-  | 'WITCH'
-  | 'HUNTER'
-  | 'SILENCER'
-  | 'MINION'
-  | 'VILLAGER'
+export type { Role }
 
 /** Cards per role; a missing role means 0. Always sent as a whole object. */
 export type RoleCounts = Partial<Record<Role, number>>
 
 /** PICK (default): players flip face-down cards; AUTO: the server deals. */
-export type RoleDealing = 'AUTO' | 'PICK'
+export type { RoleDealing }
 
 export type RoomSettings = {
   maxPlayers: number
@@ -51,7 +43,7 @@ export type RoomSummary = {
   code: string
   name: string
   hostId: string
-  status: 'LOBBY' | 'IN_GAME'
+  status: RoomStatus
   playerCount: number
   maxPlayers: number
   hasPassword: boolean

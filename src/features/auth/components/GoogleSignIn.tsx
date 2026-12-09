@@ -6,6 +6,7 @@ import { ApiError } from '@/lib/api'
 import { env } from '@/lib/env'
 import { cn } from '@/lib/utils'
 import { loginWithGoogle } from '../api'
+import { ERROR_CODE } from '@/lib/constants'
 
 const MOCK_SUB_KEY = 'werewolf-mock-google-sub'
 
@@ -23,7 +24,7 @@ const GOOGLE_REFUSED =
   'Google chưa cho đăng nhập: cửa sổ Google bị đóng hoặc bị trình duyệt chặn. Cho phép cửa sổ bật lên rồi thử lại, hoặc chơi với tư cách khách.'
 
 function backendMessage(error: Error) {
-  if (error instanceof ApiError && error.code === 'INVALID_GOOGLE_TOKEN')
+  if (error instanceof ApiError && error.code === ERROR_CODE.INVALID_GOOGLE_TOKEN)
     return 'Máy chủ không chấp nhận tài khoản Google này. Đăng nhập Google lại, hoặc chơi với tư cách khách.'
   return 'Không đăng nhập được với Google. Thử lại sau nhé.'
 }

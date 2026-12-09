@@ -11,6 +11,7 @@ import {
 import { RoleIcon } from '@/features/room/components/RoleBadge'
 import { ROLES } from '@/features/room/lib/roles'
 import { ROLE_CARD } from '../lib/role-cards'
+import { TEAM } from '@/lib/constants'
 
 const plain = (text: string) => text.replaceAll('**', '')
 
@@ -66,14 +67,16 @@ export function RulesButton() {
                 <RoleIcon
                   role={role}
                   className={
-                    team === 'WOLF' ? 'size-6 shrink-0 text-wolf' : 'size-6 shrink-0 text-village'
+                    team === TEAM.WOLF
+                      ? 'size-6 shrink-0 text-wolf'
+                      : 'size-6 shrink-0 text-village'
                   }
                 />
                 <div>
                   <p className="font-medium">
                     {label}{' '}
                     <span className="font-normal text-muted-foreground">
-                      ({team === 'WOLF' ? 'phe Sói' : 'phe Dân làng'})
+                      ({team === TEAM.WOLF ? 'phe Sói' : 'phe Dân làng'})
                     </span>
                   </p>
                   <p className="text-muted-foreground">{plain(ROLE_CARD[role].night)}</p>

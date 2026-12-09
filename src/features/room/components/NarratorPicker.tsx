@@ -1,13 +1,14 @@
 import { Combobox } from '@/components/ui/combobox'
 import { Label } from '@/components/ui/label'
 import type { Narrator, Player } from '../api'
+import { NARRATOR_MODE } from '@/lib/constants'
 
 /** Option value: 'AUTO', 'RANDOM' or a player id (mode PLAYER). */
-const toValue = (n: Narrator) => (n.mode === 'PLAYER' ? (n.playerId ?? '') : n.mode)
+const toValue = (n: Narrator) => (n.mode === NARRATOR_MODE.PLAYER ? (n.playerId ?? '') : n.mode)
 const toNarrator = (value: string): Narrator =>
-  value === 'AUTO' || value === 'RANDOM'
+  value === NARRATOR_MODE.AUTO || value === NARRATOR_MODE.RANDOM
     ? { mode: value, playerId: null }
-    : { mode: 'PLAYER', playerId: value }
+    : { mode: NARRATOR_MODE.PLAYER, playerId: value }
 
 export function NarratorPicker({
   players,
@@ -24,8 +25,8 @@ export function NarratorPicker({
   onChange: (value: Narrator) => void
 }) {
   const options = [
-    { value: 'AUTO', label: compact ? 'Tự động' : 'Tự động (hệ thống dẫn bằng chữ)' },
-    { value: 'RANDOM', label: compact ? 'Bốc thăm' : 'Bốc thăm ngẫu nhiên' },
+    { value: NARRATOR_MODE.AUTO, label: compact ? 'Tự động' : 'Tự động (hệ thống dẫn bằng chữ)' },
+    { value: NARRATOR_MODE.RANDOM, label: compact ? 'Bốc thăm' : 'Bốc thăm ngẫu nhiên' },
     ...players.map((p) => ({ value: p.id, label: p.displayName })),
   ]
 

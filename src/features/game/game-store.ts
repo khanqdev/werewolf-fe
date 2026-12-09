@@ -1,18 +1,18 @@
 import { create } from 'zustand'
 import type { Role } from '@/features/room/api'
+import {
+  DEATH_CAUSE,
+  EVENT,
+  NARRATOR_MODE,
+  PHASE,
+  type NarratorMode,
+  type Phase,
+  type ValueOf,
+  type Winner,
+} from '@/lib/constants'
 
 // Types mirror werewolf-be docs/api/WEBSOCKET.md (sprint 3).
-export type Phase =
-  | 'ROLE_PICK'
-  | 'ROLE_REVEAL'
-  | 'NIGHT'
-  | 'NIGHT_WITCH'
-  | 'HUNTER_SHOT'
-  | 'DAY_ANNOUNCE'
-  | 'DAY_DISCUSSION'
-  | 'DAY_VOTE'
-  | 'VOTE_RESULT'
-  | 'ENDED'
+export type { Phase }
 
 export type GamePlayer = {
   id: string
@@ -72,7 +72,7 @@ export type GameState = {
   day: number
   endsAt: string | null
   players: GamePlayer[]
-  narrator: { mode: 'AUTO' | 'PLAYER'; playerId: string | null }
+  narrator: { mode: Extract<NarratorMode, 'AUTO' | 'PLAYER'>; playerId: string | null }
   me: Me
   /** ROLE_PICK: picker id per face-down card, '' when taken by someone unknown (after a sync), null when free. */
   cards: (string | null)[]
@@ -92,7 +92,7 @@ export type GameState = {
   step: Role | null
   votes: { votedCount: number; aliveCount: number } | null
   voteResult: VoteResult | null
-  ended: { winner: 'VILLAGERS' | 'WEREWOLVES'; roles: FullView['roles'] } | null
+  ended: { winner: Winner; roles: FullView['roles'] } | null
 }
 
 const noMe: Me = {
@@ -110,7 +110,7 @@ export const initialGame: GameState = {
   day: 0,
   endsAt: null,
   players: [],
-  narrator: { mode: 'AUTO', playerId: null },
+  narrator: { mode: NARRATOR_MODE.AUTO, playerId: null },
   me: noMe,
   cards: [],
   myCard: null,
@@ -170,7 +170,7 @@ export function fromSnapshot(game: Snapshot | null, meId?: string): GameState {
     endsAt: game.endsAt,
     // Roles of the dead stay hidden until the game ends.
     players:
-      game.phase === 'ENDED'
+      game.phase === PHASE.ENDED
         ? game.players
         : game.players.map((p) => ({ ...p, revealedRole: null })),
     narrator: game.narrator,
@@ -191,7 +191,7 @@ export function applyGameEvent(
   meId: string | undefined,
 ): GameState {
   switch (event.type) {
-    case 'GAME_STARTED': {
+    case EVENT.GAME_STARTED: {
       const { players, narrator } = event.payload as {
         players: Omit<GamePlayer, 'alive'>[]
         narrator: GameState['narrator']
@@ -209,7 +209,7 @@ export function applyGameEvent(
         },
       }
     }
-    case 'PHASE_CHANGED': {
+    case EVENT.PHASE_CHANGED: {
       const { phase, day, endsAt, step } = event.payload as {
         phase: Phase
         day: number
@@ -218,9 +218,9 @@ export function applyGameEvent(
       }
       // PHASE_CHANGED repeats for every night step: only a fresh night resets the night state.
       const night =
-        (phase === 'NIGHT' || phase === 'NIGHT_WITCH') &&
-        s.phase !== 'NIGHT' &&
-        s.phase !== 'NIGHT_WITCH'
+        (phase === PHASE.NIGHT || phase === PHASE.NIGHT_WITCH) &&
+        s.phase !== PHASE.NIGHT &&
+        s.phase !== PHASE.NIGHT_WITCH
       return {
         ...s,
         phase,
@@ -233,22 +233,22 @@ export function applyGameEvent(
         wolfTargets: night ? [] : s.wolfTargets,
         // The silence lasts one day; a new night lifts it.
         me: night ? { ...s.me, silenced: false } : s.me,
-        votes: phase === 'DAY_VOTE' ? null : s.votes,
-        voteTargets: phase === 'DAY_VOTE' || night ? [] : s.voteTargets,
+        votes: phase === PHASE.DAY_VOTE ? null : s.votes,
+        voteTargets: phase === PHASE.DAY_VOTE || night ? [] : s.voteTargets,
         voteResult: night ? null : s.voteResult,
       }
     }
-    case 'ROLE_PICK_STARTED': {
+    case EVENT.ROLE_PICK_STARTED: {
       const { cardCount, endsAt } = event.payload as { cardCount: number; endsAt: string }
       return {
         ...s,
-        phase: 'ROLE_PICK',
+        phase: PHASE.ROLE_PICK,
         endsAt,
         cards: Array<string | null>(cardCount).fill(null),
         myCard: null,
       }
     }
-    case 'CARD_PICKED': {
+    case EVENT.CARD_PICKED: {
       const { index, playerId, auto } = event.payload as {
         index: number
         playerId: string
@@ -262,28 +262,28 @@ export function applyGameEvent(
         autoPicked: mine ? auto : s.autoPicked,
       }
     }
-    case 'ROLE_ASSIGNED': {
+    case EVENT.ROLE_ASSIGNED: {
       const { role, teammates } = event.payload as { role: Role; teammates?: string[] }
       return { ...s, me: { ...s.me, role, teammates: teammates ?? s.me.teammates } }
     }
-    case 'NIGHT_RESULT': {
+    case EVENT.NIGHT_RESULT: {
       const { deaths } = event.payload as { deaths: { playerId: string; role?: Role | null }[] }
       return { ...s, ...kill(s, deaths, meId) }
     }
     // Private line from the narrator: the only way I learn that I am silenced.
-    case 'SILENCED':
+    case EVENT.SILENCED:
       return { ...s, me: { ...s.me, silenced: true } }
-    case 'NARRATOR_MESSAGE':
+    case EVENT.NARRATOR_MESSAGE:
       return (event.payload as { key?: string }).key === 'SILENCED'
         ? { ...s, me: { ...s.me, silenced: true } }
         : s
-    case 'PLAYER_DIED': {
-      const died = event.payload as { playerId: string; cause?: 'LEFT' | 'SHOT' }
-      return { ...s, ...kill(s, [died], meId, died.cause === 'LEFT') }
+    case EVENT.PLAYER_DIED: {
+      const died = event.payload as { playerId: string; cause?: ValueOf<typeof DEATH_CAUSE> }
+      return { ...s, ...kill(s, [died], meId, died.cause === DEATH_CAUSE.LEFT) }
     }
-    case 'VOTE_PROGRESS':
+    case EVENT.VOTE_PROGRESS:
       return { ...s, votes: event.payload as GameState['votes'] }
-    case 'VOTE_RESULT': {
+    case EVENT.VOTE_RESULT: {
       const result = event.payload as VoteResult
       return {
         ...s,
@@ -291,7 +291,7 @@ export function applyGameEvent(
         ...(result.eliminated ? kill(s, [result.eliminated], meId) : {}),
       }
     }
-    case 'GAME_ENDED': {
+    case EVENT.GAME_ENDED: {
       const ended = event.payload as GameState['ended'] & {}
       const roles = new Map(ended.roles.map((r) => [r.playerId, r]))
       return {
@@ -304,24 +304,24 @@ export function applyGameEvent(
         })),
       }
     }
-    case 'NIGHT_ACTION_REQUIRED':
+    case EVENT.NIGHT_ACTION_REQUIRED:
       return { ...s, action: event.payload as ActionRequired }
-    case 'ACTION_ACK': {
+    case EVENT.ACTION_ACK: {
       const { actionType, targetId } = event.payload as {
         actionType: string
         targetId: string | null
       }
       return actionType === 'CURSE' ? s : { ...s, choice: targetId }
     }
-    case 'WOLF_TARGETS':
+    case EVENT.WOLF_TARGETS:
       return { ...s, wolfTargets: (event.payload as { choices: GameState['wolfTargets'] }).choices }
-    case 'VOTE_TARGETS':
+    case EVENT.VOTE_TARGETS:
       return { ...s, voteTargets: (event.payload as { votes: GameState['voteTargets'] }).votes }
-    case 'WOLF_CHAT':
+    case EVENT.WOLF_CHAT:
       return { ...s, wolfChat: append(s.wolfChat, event.payload as ChatLine) }
-    case 'SPECTATOR_CHAT':
+    case EVENT.SPECTATOR_CHAT:
       return { ...s, spectatorChat: append(s.spectatorChat, event.payload as ChatLine) }
-    case 'SEER_RESULT':
+    case EVENT.SEER_RESULT:
       return {
         ...s,
         me: {
@@ -332,10 +332,10 @@ export function applyGameEvent(
           ],
         },
       }
-    case 'NARRATOR_VIEW':
-    case 'SPECTATOR_VIEW':
+    case EVENT.NARRATOR_VIEW:
+    case EVENT.SPECTATOR_VIEW:
       return { ...s, view: event.payload as FullView }
-    case 'NARRATOR_CHANGED': {
+    case EVENT.NARRATOR_CHANGED: {
       // Host handed the game to the system or a spectator; a person who narrated now spectates.
       const { playerId, previousId } = event.payload as {
         playerId: string | null
@@ -347,36 +347,40 @@ export function applyGameEvent(
           : meId === previousId
             ? { ...s.me, isNarrator: false, isSpectator: true }
             : s.me
-      return { ...s, narrator: { mode: playerId ? 'PLAYER' : 'AUTO', playerId }, me }
+      return {
+        ...s,
+        narrator: { mode: playerId ? NARRATOR_MODE.PLAYER : NARRATOR_MODE.AUTO, playerId },
+        me,
+      }
     }
     default:
       return s
   }
 }
 
-export const GAME_EVENTS = new Set([
-  'GAME_STARTED',
-  'PHASE_CHANGED',
-  'ROLE_PICK_STARTED',
-  'CARD_PICKED',
-  'ROLE_ASSIGNED',
-  'NIGHT_RESULT',
-  'PLAYER_DIED',
-  'VOTE_PROGRESS',
-  'VOTE_RESULT',
-  'GAME_ENDED',
-  'NIGHT_ACTION_REQUIRED',
-  'ACTION_ACK',
-  'WOLF_TARGETS',
-  'VOTE_TARGETS',
-  'WOLF_CHAT',
-  'SPECTATOR_CHAT',
-  'SEER_RESULT',
-  'NARRATOR_VIEW',
-  'SPECTATOR_VIEW',
-  'NARRATOR_CHANGED',
-  'SILENCED',
-  'NARRATOR_MESSAGE',
+export const GAME_EVENTS: ReadonlySet<string> = new Set<string>([
+  EVENT.GAME_STARTED,
+  EVENT.PHASE_CHANGED,
+  EVENT.ROLE_PICK_STARTED,
+  EVENT.CARD_PICKED,
+  EVENT.ROLE_ASSIGNED,
+  EVENT.NIGHT_RESULT,
+  EVENT.PLAYER_DIED,
+  EVENT.VOTE_PROGRESS,
+  EVENT.VOTE_RESULT,
+  EVENT.GAME_ENDED,
+  EVENT.NIGHT_ACTION_REQUIRED,
+  EVENT.ACTION_ACK,
+  EVENT.WOLF_TARGETS,
+  EVENT.VOTE_TARGETS,
+  EVENT.WOLF_CHAT,
+  EVENT.SPECTATOR_CHAT,
+  EVENT.SEER_RESULT,
+  EVENT.NARRATOR_VIEW,
+  EVENT.SPECTATOR_VIEW,
+  EVENT.NARRATOR_CHANGED,
+  EVENT.SILENCED,
+  EVENT.NARRATOR_MESSAGE,
 ])
 
 type GameStore = GameState & {

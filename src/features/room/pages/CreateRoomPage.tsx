@@ -11,6 +11,7 @@ import { GlassPanel, MysticBackdrop } from '../components/MysticBackdrop'
 import { PasswordInput } from '../components/PasswordInput'
 import { RoleMoon } from '../components/RoleMoon'
 import { useRoomStore } from '../room-store'
+import { NARRATOR_MODE } from '@/lib/constants'
 
 // Design S1 asks 3–30; BE accepts 1–40, so the stricter FE rule always passes.
 const NAME_MIN = 3
@@ -43,7 +44,11 @@ export function CreateRoomPage() {
     mutationFn: async () => {
       const room = await createRoom({ name: trimmed, ...(password && { password }) })
       // Design S1b: the room fills at the card total; BE defaults (12 seats, 8 cards) differ.
-      const size = roomSizeFor(room.settings.roleCounts, 1, room.settings.narrator.mode !== 'AUTO')
+      const size = roomSizeFor(
+        room.settings.roleCounts,
+        1,
+        room.settings.narrator.mode !== NARRATOR_MODE.AUTO,
+      )
       return size === room.maxPlayers ? room : updateSettings(room.code, { maxPlayers: size })
     },
     onSuccess: (room) => {

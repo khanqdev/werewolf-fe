@@ -41,6 +41,7 @@ import type { VoiceRules } from '@/features/voice/voice-rules'
 import { useIsCompact } from '@/lib/use-media-query'
 import { LobbyMenu } from '../components/LobbyMenu'
 import { RulesButton } from '@/features/game/components/RulesButton'
+import { NARRATOR_MODE, ROLE_DEALING, ROOM_STATUS } from '@/lib/constants'
 
 // GAME_RULES §5: in the lobby everyone, spectators included, talks and hears in one channel.
 const LOBBY_VOICE: VoiceRules = { speakIn: 'main', hear: ['main'], reason: null }
@@ -53,8 +54,8 @@ const TABS: { id: LobbyTab; label: string }[] = [
 ]
 
 const DEALING = [
-  { value: 'PICK', label: 'Tự lật thẻ' },
-  { value: 'AUTO', label: 'Hệ thống chia' },
+  { value: ROLE_DEALING.PICK, label: 'Tự lật thẻ' },
+  { value: ROLE_DEALING.AUTO, label: 'Hệ thống chia' },
 ] as const
 
 export function RoomLobbyPage() {
@@ -113,7 +114,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
     onSettled: () => void navigate('/'),
   })
 
-  const inGame = room?.code === code && room.status === 'IN_GAME'
+  const inGame = room?.code === code && room.status === ROOM_STATUS.IN_GAME
   useEffect(() => {
     if (inGame) void navigate(`/r/${code}/play`)
   }, [inGame, code, navigate])
@@ -136,7 +137,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
   const members = room.players.filter((p) => !p.isSpectator)
   const spectators = room.players.filter((p) => p.isSpectator)
   // A person narrating (chosen or drawn) does not count as a player (REST.md /start).
-  const playing = members.length - (narrator.mode === 'AUTO' ? 0 : 1)
+  const playing = members.length - (narrator.mode === NARRATOR_MODE.AUTO ? 0 : 1)
   const startHint = startBlocker(roleCounts, playing)
 
   const seats = totalRoles(roleCounts)
