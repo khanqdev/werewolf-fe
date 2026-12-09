@@ -14,7 +14,6 @@ import { isWolf, roleLabel } from '../lib/labels'
 export function PlayerGrid({
   players,
   avatars,
-  meId,
   roleOf,
   silencedId,
   selectedId,
@@ -28,7 +27,6 @@ export function PlayerGrid({
 }: {
   players: GamePlayer[]
   avatars: Map<string, string>
-  meId: string | undefined
   roleOf: (id: string) => Role | null | undefined
   silencedId: string | null
   selectedId?: string | null

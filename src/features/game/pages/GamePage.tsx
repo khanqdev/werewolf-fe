@@ -283,7 +283,6 @@ function Game({ code, session }: { code: string; session: Session }) {
             // My own tile is redundant next to my role card.
             hideId={mine.role ? me?.id : undefined}
             avatars={avatars}
-            meId={me?.id}
             roleOf={roleOf}
             silencedId={g.view?.silencedId ?? null}
             selectedId={g.choice}
