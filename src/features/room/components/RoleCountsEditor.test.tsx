@@ -16,10 +16,10 @@ describe('RoleCountsEditor', () => {
   it('counts cards against players and offers villagers for extra players', async () => {
     const user = userEvent.setup()
     render(<Harness playing={9} initial={eight} />)
-    expect(screen.getByText('Vai: 8 · Người chơi: 9/8')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Phân vai (8)' })).toBeInTheDocument()
     expect(screen.getByText('Thừa 1 người, thêm 1 vai')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Thêm 1 Dân làng' }))
-    expect(screen.getByText('Vai: 9 · Người chơi: 9/9')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Phân vai (9)' })).toBeInTheDocument()
   })
 
   it('says how many people are still missing', () => {

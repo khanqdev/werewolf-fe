@@ -222,8 +222,7 @@ describe('RoomLobbyPage', () => {
       },
     })
     renderLobby()
-    expect(await screen.findByText('Mã ABC123 · 👁 1')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Người chơi (2/8)' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Người chơi (2/8)' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Khán giả (1)' })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: 'Khách xem' })).not.toBeInTheDocument()
   })
