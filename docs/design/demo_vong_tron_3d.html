@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Vòng Tròn Thẻ 3D Tương Tác</title>
+  <!-- Sử dụng Tailwind CSS cho giao diện điều khiển hiện đại và responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --angle: 0deg;
+      --count: 8;
+      --radius: 340px;
+      --perspective: 1100px;
+      --card-w: 210px;
+      --card-h: 290px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hiệu ứng nền ánh sáng mờ phía sau sân khấu 3D */
+    .ambient-glow {
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 65vw;
+      height: 50vh;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(99, 102, 241, 0.08) 45%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Khung chứa không gian 3D */
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: var(--perspective);
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --card-w: 165px;
+        --card-h: 230px;
+      }
+      .scene {
+        height: 330px;
+      }
+    }
+
+    .scene:active {
+      cursor: grabbing;
+    }
+
+    /* Trục xoay 3D chứa toàn bộ thẻ */
+    .carousel-3d {
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      transform-style: preserve-3d;
+      /* Đẩy tâm vòng tròn lùi ra sau đúng bằng bán kính để thẻ chính diện giữ nguyên kích thước chuẩn */
+      transform: translateZ(calc(var(--radius) * -1)) rotateY(var(--angle));
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tắt transition khi người dùng đang kéo trực tiếp để bám tay mượt mà */
+    .carousel-3d.is-dragging {
+      transition: none;
+    }
+
+    /* Từng thẻ trong vòng tròn */
+    .card {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #1e293b;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transform:
+        rotateY(calc(var(--i) * (360deg / var(--count))))
+        translateZ(var(--radius));
+      transition: opacity 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease;
+    }
+
+    /* Tùy chọn ẩn mặt sau của thẻ */
+    .hide-backface .card {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Làm nổi bật thẻ đang ở chính diện */
+    .card.is-active {
+      box-shadow: 0 24px 55px rgba(56, 189, 248, 0.32), 0 0 0 2px rgba(56, 189, 248, 0.75);
+    }
+
+    /* Hiệu ứng làm mờ nhẹ các thẻ ở xa */
+    .card.is-dimmed {
+      filter: brightness(0.68);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      transition: transform 0.5s ease;
+    }
+
+    .card.is-active img {
+      transform: scale(1.03);
+    }
+
+    /* Lớp phủ thông tin dưới chân thẻ */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(9, 13, 22, 0.92) 0%,
+        rgba(9, 13, 22, 0.35) 45%,
+        transparent 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      pointer-events: none;
+    }
+
+    /* Phản chiếu sàn 3D nhẹ bên dưới */
+    .floor-ring {
+      position: absolute;
+      width: calc(var(--radius) * 2.1);
+      height: calc(var(--radius) * 2.1);
+      border-radius: 50%;
+      border: 1px dashed rgba(56, 189, 248, 0.22);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.05) 0%, transparent 70%);
+      transform: translateZ(calc(var(--radius) * -1)) translateY(calc(var(--card-h) * 0.58)) rotateX(90deg);
+      pointer-events: none;
+    }
+
+    /* Tùy chỉnh thanh trượt range */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(51, 65, 85, 0.7);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="selection:bg-sky-500/30">
+  <div class="ambient-glow"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div>
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-400 text-xs font-medium mb-1">
+        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+        CSS 3D Transform Demo
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+        Vòng Tròn Thẻ 3D Tương Tác
+      </h1>
+    </div>
+    <p class="text-xs sm:text-sm text-slate-400">
+      Kéo chuột, vuốt màn hình hoặc cuộn con lăn chuột để xoay
+    </p>
+  </header>
+
+  <!-- Khu vực Sân khấu 3D chính -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center w-full">
+    <div class="scene" id="scene" aria-label="Vòng tròn thẻ 3D">
+      <div class="carousel-3d" id="carousel">
+        <!-- Vòng định vị mặt phẳng đáy 3D -->
+        <div class="floor-ring" id="floorRing"></div>
+        <!-- Các thẻ sẽ được render tự động bằng JS -->
+      </div>
+    </div>
+
+    <!-- Thanh điều hướng & Chỉ báo thẻ đang chọn -->
+    <div class="w-full max-w-md px-4 mt-1 mb-5 flex flex-col items-center gap-3">
+      <div class="flex items-center justify-center gap-4">
+        <button
+          id="prevBtn"
+          type="button"
+          class="p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700/80 shadow-lg transition flex items-center gap-1.5 text-sm font-medium"
+          title="Thẻ trước (Mũi tên trái)"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Trước</span>
+        </button>
+
+        <div class="px-4 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-center min-w-[145px] shadow-inner">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Đang chọn</div>
+          <div class="text-sm font-bold text-sky-400" id="activeIndicator">01 / 08 — Bình Minh</div>
+        </div>
+
+        <button
+          id="nextBtn"
+          type="button"
+          class="p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700/80 shadow-lg transition flex items-center gap-1.5 text-sm font-medium"
+          title="Thẻ tiếp theo (Mũi tên phải)"
+        >
+          <span>Sau</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Các chấm chỉ báo (Dots) -->
+      <div class="flex items-center justify-center flex-wrap gap-2" id="dotsContainer"></div>
+    </div>
+
+    <!-- Bảng điều chỉnh thông số CSS 3D trực quan -->
+    <section class="w-full max-w-4xl px-4 pb-8">
+      <div class="rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800/90 p-4 sm:p-5 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <h2 class="text-sm font-semibold text-slate-200">Tùy chỉnh thông số CSS 3D trực tiếp</h2>
+          </div>
+          <button
+            id="resetBtn"
+            type="button"
+            class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+          >
+            Khôi phục mặc định
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- 1. Số lượng thẻ -->
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between text-xs">
+              <label for="countRange" class="text-slate-300 font-medium">Số lượng thẻ (<code class="text-sky-400">--count</code>)</label>
+              <span class="font-mono text-sky-400 font-semibold" id="countVal">8 thẻ</span>
+            </div>
+            <input type="range" id="countRange" min="4" max="12" value="8" class="w-full" />
+            <span class="text-[11px] text-slate-500">Góc mỗi thẻ: <strong id="stepDegVal" class="text-slate-400">45°</strong></span>
+          </div>
+
+          <!-- 2. Bán kính vòng tròn -->
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between text-xs">
+              <label for="radiusRange" class="text-slate-300 font-medium">Bán kính (<code class="text-sky-400">translateZ</code>)</label>
+              <span class="font-mono text-sky-400 font-semibold" id="radiusVal">340px</span>
+            </div>
+            <input type="range" id="radiusRange" min="180" max="550" value="340" class="w-full" />
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer mt-0.5">
+              <input type="checkbox" id="autoRadiusCheck" checked class="rounded accent-sky-500" />
+              <span>Tự tính bán kính chuẩn theo số thẻ</span>
+            </label>
+          </div>
+
+          <!-- 3. Độ sâu Perspective -->
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between text-xs">
+              <label for="perspectiveRange" class="text-slate-300 font-medium">Độ sâu (<code class="text-sky-400">perspective</code>)</label>
+              <span class="font-mono text-sky-400 font-semibold" id="perspectiveVal">1100px</span>
+            </div>
+            <input type="range" id="perspectiveRange" min="450" max="2200" step="50" value="1100" class="w-full" />
+            <span class="text-[11px] text-slate-500">Giá trị nhỏ tạo hiệu ứng góc rộng mạnh</span>
+          </div>
+
+          <!-- 4. Tùy chọn hiển thị -->
+          <div class="flex flex-col justify-between gap-2 bg-slate-950/50 p-3 rounded-xl border border-slate-800/80">
+            <label class="inline-flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+              <span>Nhìn xuyên thấu mặt sau</span>
+              <input type="checkbox" id="backfaceCheck" checked class="w-4 h-4 accent-sky-500 rounded" />
+            </label>
+            <label class="inline-flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+              <span>Tự động xoay nhẹ</span>
+              <input type="checkbox" id="autoRotateCheck" class="w-4 h-4 accent-sky-500 rounded" />
+            </label>
+            <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-800/80 font-mono truncate" id="liveCssOutput">
+              rotateY(0deg)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Kho dữ liệu 12 ảnh phong cảnh & kiến trúc chất lượng cao
+    const CARD_DATA = [
+      { title: "Bình Minh", tag: "Thiên nhiên", img: "https://picsum.photos/id/1015/500/700" },
+      { title: "Hẻm Núi", tag: "Khám phá", img: "https://picsum.photos/id/1016/500/700" },
+      { title: "Đỉnh Sương", tag: "Phiêu lưu", img: "https://picsum.photos/id/1018/500/700" },
+      { title: "Rừng Thu", tag: "Hoang dã", img: "https://picsum.photos/id/1020/500/700" },
+      { title: "Bờ Biển", tag: "Đại dương", img: "https://picsum.photos/id/1019/500/700" },
+      { title: "Kiến Trúc", tag: "Đô thị", img: "https://picsum.photos/id/1031/500/700" },
+      { title: "Thung Lũng", tag: "Cảnh quan", img: "https://picsum.photos/id/1036/500/700" },
+      { title: "Hồ Tĩnh", tag: "Thư giãn", img: "https://picsum.photos/id/1039/500/700" },
+      { title: "Lâu Đài Cổ", tag: "Di sản", img: "https://picsum.photos/id/1040/500/700" },
+      { title: "Sóng Bạc", tag: "Biển cả", img: "https://picsum.photos/id/1041/500/700" },
+      { title: "Đêm Sao", tag: "Vũ trụ", img: "https://picsum.photos/id/1042/500/700" },
+      { title: "Suối Rừng", tag: "Sinh thái", img: "https://picsum.photos/id/1043/500/700" }
+    ];
+
+    // Tham chiếu DOM
+    const root = document.documentElement;
+    const scene = document.getElementById('scene');
+    const carousel = document.getElementById('carousel');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const activeIndicator = document.getElementById('activeIndicator');
+    const liveCssOutput = document.getElementById('liveCssOutput');
+
+    // Điều khiển
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const countRange = document.getElementById('countRange');
+    const radiusRange = document.getElementById('radiusRange');
+    const perspectiveRange = document.getElementById('perspectiveRange');
+    const autoRadiusCheck = document.getElementById('autoRadiusCheck');
+    const backfaceCheck = document.getElementById('backfaceCheck');
+    const autoRotateCheck = document.getElementById('autoRotateCheck');
+
+    // Hiển thị giá trị
+    const countVal = document.getElementById('countVal');
+    const stepDegVal = document.getElementById('stepDegVal');
+    const radiusVal = document.getElementById('radiusVal');
+    const perspectiveVal = document.getElementById('perspectiveVal');
+
+    // Trạng thái ứng dụng
+    let state = {
+      count: 8,
+      currentAngle: 0,
+      radius: 340,
+      perspective: 1100,
+      autoRadius: true,
+      showBackface: true,
+      autoRotate: false
+    };
+
+    let cardElements = [];
+    let dotElements = [];
+
+    /**
+     * Tính toán bán kính vòng tròn 3D tối ưu dựa trên chiều rộng thẻ và số lượng thẻ
+     * Công thức hình học đa giác đều: R = (w / 2) / tan(PI / n)
+     */
+    function calculateOptimalRadius(count) {
+      const cardWidth = carousel.offsetWidth || (window.innerWidth <= 640 ? 165 : 210);
+      const baseRadius = (cardWidth / 2) / Math.tan(Math.PI / count);
+      // Cộng thêm khoảng hở 35px giữa các thẻ để trông thanh thoát hơn
+      return Math.round(baseRadius + 35);
+    }
+
+    /**
+     * Khởi tạo hoặc vẽ lại danh sách thẻ theo số lượng mới
+     */
+    function renderCards() {
+      // Giữ lại phần tử vòng sàn 3D
+      const floorRing = document.getElementById('floorRing');
+      carousel.innerHTML = '';
+      if (floorRing) carousel.appendChild(floorRing);
+      dotsContainer.innerHTML = '';
+
+      cardElements = [];
+      dotElements = [];
+
+      const count = state.count;
+      root.style.setProperty('--count', count);
+      stepDegVal.textContent = `${(360 / count).toFixed(1).replace('.0', '')}°`;
+
+      if (state.autoRadius) {
+        state.radius = calculateOptimalRadius(count);
+        radiusRange.value = state.radius;
+      }
+      applyRadius(state.radius);
+
+      for (let i = 0; i < count; i++) {
+        const item = CARD_DATA[i % CARD_DATA.length];
+
+        // Tạo thẻ 3D
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.setProperty('--i', i);
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.title}" loading="lazy"
+               onerror="this.src='https://placehold.co/400x560/1e293b/38bdf8?text=Anh+${i + 1}'" />
+          <div class="card-overlay">
+            <span class="text-[10px] uppercase tracking-wider text-sky-400 font-semibold">${item.tag}</span>
+            <div class="flex items-center justify-between mt-0.5">
+              <h3 class="text-sm sm:text-base font-bold text-white">${item.title}</h3>
+              <span class="text-xs font-mono text-slate-300 bg-white/10 px-1.5 py-0.5 rounded">#${String(i + 1).padStart(2, '0')}</span>
+            </div>
+          </div>
+        `;
+
+        // Cho phép bấm trực tiếp vào một thẻ bất kỳ để xoay thẻ đó ra chính diện
+        card.addEventListener('click', () => {
+          if (hasMovedDuringDrag) return;
+          rotateToCardIndex(i);
+        });
+
+        carousel.appendChild(card);
+        cardElements.push(card);
+
+        // Tạo chấm chỉ báo vị trí
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'h-2 rounded-full transition-all duration-300 bg-slate-700 hover:bg-slate-500 w-2';
+        dot.setAttribute('aria-label', `Chuyển đến thẻ ${i + 1}`);
+        dot.addEventListener('click', () => rotateToCardIndex(i));
+        dotsContainer.appendChild(dot);
+        dotElements.push(dot);
+      }
+
+      updateActiveState();
+    }
+
+    function applyRadius(val) {
+      state.radius = val;
+      root.style.setProperty('--radius', `${val}px`);
+      radiusVal.textContent = `${val}px`;
+    }
+
+    function applyPerspective(val) {
+      state.perspective = val;
+      root.style.setProperty('--perspective', `${val}px`);
+      perspectiveVal.textContent = `${val}px`;
+    }
+
+    /**
+     * Cập nhật góc xoay của vòng tròn 3D và trạng thái thẻ chính diện
+     */
+    function setAngle(deg) {
+      state.currentAngle = deg;
+      root.style.setProperty('--angle', `${deg.toFixed(2)}deg`);
+      liveCssOutput.textContent = `rotateY(${Math.round(deg)}deg)`;
+      updateActiveState();
+    }
+
+    /**
+     * Xác định thẻ nào đang nằm ở góc chính diện nhất (0 độ)
+     */
+    function updateActiveState() {
+      const count = state.count;
+      const step = 360 / count;
+      // Chuẩn hóa chỉ số thẻ đang hướng về phía người xem
+      const rawIndex = Math.round(-state.currentAngle / step);
+      const activeIndex = ((rawIndex % count) + count) % count;
+
+      cardElements.forEach((card, idx) => {
+        const isActive = idx === activeIndex;
+        card.classList.toggle('is-active', isActive);
+        card.classList.toggle('is-dimmed', !isActive);
+      });
+
+      dotElements.forEach((dot, idx) => {
+        if (idx === activeIndex) {
+          dot.classList.remove('bg-slate-700', 'w-2');
+          dot.classList.add('bg-sky-400', 'w-6');
+        } else {
+          dot.classList.remove('bg-sky-400', 'w-6');
+          dot.classList.add('bg-slate-700', 'w-2');
+        }
+      });
+
+      const currentItem = CARD_DATA[activeIndex % CARD_DATA.length];
+      activeIndicator.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')} — ${currentItem.title}`;
+    }
+
+    /**
+     * Xoay theo đường ngắn nhất tới chỉ số thẻ mong muốn
+     */
+    function rotateToCardIndex(targetIndex) {
+      const count = state.count;
+      const step = 360 / count;
+      const currentStepIndex = Math.round(-state.currentAngle / step);
+      const currentNormalized = ((currentStepIndex % count) + count) % count;
+
+      let diff = targetIndex - currentNormalized;
+      // Tìm đường xoay ngắn nhất trên vòng tròn
+      if (diff > count / 2) diff -= count;
+      if (diff < -count / 2) diff += count;
+
+      const targetAngle = (currentStepIndex + diff) * -step;
+      setAngle(targetAngle);
+    }
+
+    /**
+     * Tự động căn chỉnh thẻ gần nhất ra chính diện (Snap)
+     */
+    function snapToNearestCard() {
+      const step = 360 / state.count;
+      const snappedAngle = Math.round(state.currentAngle / step) * step;
+      setAngle(snappedAngle);
+    }
+
+    // ==========================================
+    // 1. TƯƠNG TÁC CUỘN CON LĂN CHUỘT (WHEEL)
+    // ==========================================
+    let wheelSnapTimer = null;
+    scene.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      // Tạm dừng tự xoay khi người dùng tương tác
+      if (state.autoRotate) {
+        state.autoRotate = false;
+        autoRotateCheck.checked = false;
+      }
+
+      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      setAngle(state.currentAngle - delta * 0.22);
+
+      // Sau khi ngừng cuộn 140ms thì tự động snap vào thẻ gần nhất
+      clearTimeout(wheelSnapTimer);
+      wheelSnapTimer = setTimeout(() => {
+        snapToNearestCard();
+      }, 140);
+    }, { passive: false });
+
+    // ==========================================
+    // 2. TƯƠNG TÁC VUỐT CẢM ỨNG & KÉO CHUỘT (POINTER EVENTS)
+    // ==========================================
+    let isDragging = false;
+    let hasMovedDuringDrag = false;
+    let startX = 0;
+    let startAngle = 0;
+    let lastX = 0;
+    let velocity = 0;
+
+    scene.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
+      hasMovedDuringDrag = false;
+      startX = e.clientX;
+      lastX = e.clientX;
+      startAngle = state.currentAngle;
+      velocity = 0;
+
+      if (state.autoRotate) {
+        state.autoRotate = false;
+        autoRotateCheck.checked = false;
+      }
+
+      carousel.classList.add('is-dragging');
+      scene.setPointerCapture(e.pointerId);
+    });
+
+    scene.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) hasMovedDuringDrag = true;
+
+      velocity = e.clientX - lastX;
+      lastX = e.clientX;
+
+      // Độ nhạy xoay tỉ lệ nghịch nhẹ với bán kính để cảm giác kéo luôn bám tay
+      const sensitivity = Math.max(0.28, 130 / state.radius);
+      setAngle(startAngle + dx * sensitivity);
+    });
+
+    function handlePointerEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      carousel.classList.remove('is-dragging');
+
+      // Cộng thêm chút quán tính từ tốc độ vuốt trước khi snap
+      const inertiaAngle = state.currentAngle + velocity * 1.4;
+      state.currentAngle = inertiaAngle;
+      snapToNearestCard();
+    }
+
+    scene.addEventListener('pointerup', handlePointerEnd);
+    scene.addEventListener('pointercancel', handlePointerEnd);
+
+    // ==========================================
+    // 3. ĐIỀU HƯỚNG NÚT BẤM & BÀN PHÍM
+    // ==========================================
+    prevBtn.addEventListener('click', () => {
+      const step = 360 / state.count;
+      const snapped = Math.round(state.currentAngle / step) * step;
+      setAngle(snapped + step);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const step = 360 / state.count;
+      const snapped = Math.round(state.currentAngle / step) * step;
+      setAngle(snapped - step);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') prevBtn.click();
+      if (e.key === 'ArrowRight') nextBtn.click();
+    });
+
+    // ==========================================
+    // 4. BẢNG ĐIỀU CHỈNH THÔNG SỐ TRỰC QUAN
+    // ==========================================
+    countRange.addEventListener('input', (e) => {
+      state.count = parseInt(e.target.value, 10);
+      countVal.textContent = `${state.count} thẻ`;
+      renderCards();
+      snapToNearestCard();
+    });
+
+    radiusRange.addEventListener('input', (e) => {
+      state.autoRadius = false;
+      autoRadiusCheck.checked = false;
+      applyRadius(parseInt(e.target.value, 10));
+    });
+
+    autoRadiusCheck.addEventListener('change', (e) => {
+      state.autoRadius = e.target.checked;
+      if (state.autoRadius) {
+        const optimal = calculateOptimalRadius(state.count);
+        radiusRange.value = optimal;
+        applyRadius(optimal);
+      }
+    });
+
+    perspectiveRange.addEventListener('input', (e) => {
+      applyPerspective(parseInt(e.target.value, 10));
+    });
+
+    backfaceCheck.addEventListener('change', (e) => {
+      state.showBackface = e.target.checked;
+      carousel.classList.toggle('hide-backface', !state.showBackface);
+    });
+
+    autoRotateCheck.addEventListener('change', (e) => {
+      state.autoRotate = e.target.checked;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      state.count = 8;
+      state.autoRadius = true;
+      state.perspective = 1100;
+      state.showBackface = true;
+      state.autoRotate = false;
+
+      countRange.value = 8;
+      countVal.textContent = '8 thẻ';
+      autoRadiusCheck.checked = true;
+      perspectiveRange.value = 1100;
+      backfaceCheck.checked = true;
+      autoRotateCheck.checked = false;
+      carousel.classList.remove('hide-backface');
+
+      applyPerspective(1100);
+      renderCards();
+      setAngle(0);
+    });
+
+    // Vòng lặp animation cho chế độ tự xoay nhẹ
+    function animationLoop() {
+      if (state.autoRotate && !isDragging) {
+        setAngle(state.currentAngle - 0.18);
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    // Tự động cập nhật bán kính khi thay đổi kích thước màn hình (Mobile <-> Desktop)
+    window.addEventListener('resize', () => {
+      if (state.autoRadius) {
+        const optimal = calculateOptimalRadius(state.count);
+        radiusRange.value = optimal;
+        applyRadius(optimal);
+      }
+    });
+
+    // Khởi chạy ban đầu
+    renderCards();
+    setAngle(0);
+    animationLoop();
+  </script>
+</body>
+</html>

@@ -51,18 +51,3 @@
     animation-name: reaction-fade;
   }
 }
-
-/* Role-pick ring (CardTable): slow Y spin; --ring-r pushes the ring back so the front card sits at z=0. */
-@keyframes ring-spin {
-  to {
-    transform: translateZ(calc(var(--ring-r) * -1)) rotateY(-360deg);
-  }
-}
-
-@utility animate-ring-spin {
-  transform: translateZ(calc(var(--ring-r) * -1));
-  animation: ring-spin 60s linear infinite;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}

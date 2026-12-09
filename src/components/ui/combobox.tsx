@@ -75,7 +75,7 @@ function Combobox({
                 <ComboboxPrimitive.Item
                   key={o.value}
                   value={o}
-                  className="relative flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 text-sm outline-hidden select-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+                  className="relative flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 text-sm outline-hidden select-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground"
                 >
                   <span className="truncate">{o.label}</span>
                   <ComboboxPrimitive.ItemIndicator className="ml-auto">
