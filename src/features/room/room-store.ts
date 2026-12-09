@@ -151,6 +151,16 @@ export const useRoomStore = create<RoomState>()((set) => ({
     set((s) => {
       if (event.type === 'CHAT_MESSAGE')
         return { chat: [...s.chat, event.payload as ChatMessage].slice(-CHAT_LIMIT) }
+      // A new game starts with an empty narrator box and no lobby lines from the narrator.
+      if (event.type === 'GAME_STARTED') {
+        const narratorId = (event.payload as { narrator?: { playerId: string | null } } | null)
+          ?.narrator?.playerId
+        return {
+          narration: [],
+          chat: s.chat.filter((m) => m.fromId !== narratorId),
+          room: s.room && applyRoomEvent(s.room, event),
+        }
+      }
       if (event.type === 'REACTION') {
         const { fromId, emoji } = event.payload as { fromId: string; emoji: string }
         const n = (s.reactions[fromId]?.n ?? 0) + 1
