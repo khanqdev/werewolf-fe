@@ -135,7 +135,7 @@ function Game({ code, session }: { code: string; session: Session }) {
     if (targetId) pickedBy.set(targetId, [...(pickedBy.get(targetId) ?? []), by])
   }
   let picks: { by: Map<string, string[]>; label: string; ring: string } | undefined
-  if (phase === PHASE.NIGHT) {
+  if (phase === PHASE.NIGHT && g.step === ROLE.WEREWOLF) {
     for (const t of g.wolfTargets) if (t.wolfId !== me?.id) add(t.targetId, t.wolfId)
     picks = { by: pickedBy, label: 'Sói chọn', ring: 'ring-wolf' }
   } else if (phase === PHASE.DAY_VOTE || phase === PHASE.VOTE_RESULT) {

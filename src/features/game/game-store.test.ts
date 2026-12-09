@@ -54,8 +54,8 @@ describe('applyGameEvent', () => {
     const s = run([
       started,
       ['PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'SEER' }],
-      ['WOLF_TARGETS', { choices: [{ wolfId: 'w', targetId: 'b' }] }],
       ['PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'WEREWOLF' }],
+      ['WOLF_TARGETS', { choices: [{ wolfId: 'w', targetId: 'b' }] }],
     ])
     expect(s.step).toBe('WEREWOLF')
     expect(s.wolfTargets).toHaveLength(1)
@@ -75,7 +75,8 @@ describe('applyGameEvent', () => {
       step('NIGHT', 'SEER'),
     ])
     expect(s).toMatchObject({ phase: 'NIGHT', step: 'SEER', curse: false })
-    expect(s.wolfTargets).toHaveLength(1)
+    // Wolves' picks vanish as soon as the WEREWOLF step ends.
+    expect(s.wolfTargets).toHaveLength(0)
   })
 
   it('records votes and the eliminated player, including me', () => {

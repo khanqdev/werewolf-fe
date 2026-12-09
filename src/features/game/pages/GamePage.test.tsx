@@ -182,6 +182,7 @@ describe('GamePage', () => {
 
   it("wolves see their teammates' picks on the target's tile", async () => {
     await renderGame({ role: 'WEREWOLF', teammates: ['b', 'd'] })
+    emit('PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'WEREWOLF' })
     emit('WOLF_TARGETS', {
       choices: [
         { wolfId: 'b', targetId: 'c' },
@@ -193,6 +194,9 @@ describe('GamePage', () => {
     emit('WOLF_TARGETS', { choices: [{ wolfId: 'b', targetId: 'd' }] })
     expect(screen.getByText('Sói chọn: B')).toBeInTheDocument()
     expect(screen.queryByText('Sói chọn: B, D')).not.toBeInTheDocument()
+    // Once another role wakes up, the picks disappear.
+    emit('PHASE_CHANGED', { phase: 'NIGHT', day: 1, endsAt: 'x', step: 'WITCH' })
+    expect(screen.queryByText('Sói chọn: B')).not.toBeInTheDocument()
   })
 
   it('shows everyone who voted for whom during the day vote', async () => {
