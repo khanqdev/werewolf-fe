@@ -33,7 +33,7 @@ function Name({ label }: { label: string }) {
     <>
       <h3
         className={cn(
-          'mt-3 text-center font-display leading-tight font-bold text-(--rc-gold) uppercase',
+          'font-display leading-tight font-bold text-(--rc-gold) uppercase',
           label.length > 10 ? 'text-[19px] tracking-[0.08em]' : 'text-[26px] tracking-[0.16em]',
         )}
       >
@@ -42,7 +42,7 @@ function Name({ label }: { label: string }) {
       {/* Divider with a gold diamond in the middle. */}
       <div
         aria-hidden
-        className="relative my-2 h-2.25 w-[70%] bg-[linear-gradient(90deg,transparent,var(--rc-frame)_40%,transparent)] bg-size-[100%_1px] bg-center bg-no-repeat after:absolute after:top-1/2 after:left-1/2 after:size-1.5 after:-translate-1/2 after:rotate-45 after:bg-(--rc-gold) after:content-['']"
+        className="relative my-0.5 h-2.25 w-[70%] bg-[linear-gradient(90deg,transparent,var(--rc-frame)_40%,transparent)] bg-size-[100%_1px] bg-center bg-no-repeat after:absolute after:top-1/2 after:left-1/2 after:size-1.5 after:-translate-1/2 after:rotate-45 after:bg-(--rc-gold) after:content-['']"
       />
     </>
   )
@@ -92,10 +92,9 @@ export function RoleCard({
   onTap: () => void
   className?: string
 }) {
-  const { label, team } = ROLE_BY_ID[role]
+  const { label } = ROLE_BY_ID[role]
   const text = ROLE_CARD[role]
   const back = side === 'back'
-  const wolf = team === 'WOLF'
 
   return (
     // A div, not <button>: the faces hold headings and sections, which a button may not contain.
@@ -132,7 +131,7 @@ export function RoleCard({
             <Art role={role} />
             <Name label={label} />
             <p className="px-2 text-center text-[13px] leading-[1.45] text-balance">{text.line}</p>
-            <span className="mt-auto pt-1.5 text-[10px] tracking-[0.16em] text-[var(--rc-gold-dim)] uppercase">
+            <span className="mt-auto pt-1.5 text-[10px] tracking-[0.16em] text-(--rc-gold-dim) uppercase">
               Chạm để lật
             </span>
           </section>
@@ -144,17 +143,6 @@ export function RoleCard({
               !back && 'motion-reduce:opacity-0',
             )}
           >
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border border-current px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase',
-                wolf
-                  ? 'bg-[var(--rc-wolf-bg)] text-[var(--rc-wolf)]'
-                  : 'bg-[var(--rc-village-bg)] text-[var(--rc-village)]',
-              )}
-            >
-              <i aria-hidden className="size-1.5 rounded-full bg-current" />
-              {wolf ? 'Phe Ma Sói' : 'Phe Dân Làng'}
-            </span>
             <Name label={label} />
             <Section icon={<Moon aria-hidden />} title="Kỹ năng ban đêm">
               {text.night}
@@ -165,9 +153,6 @@ export function RoleCard({
             <Section icon={<Eye aria-hidden />} title="Chiến thuật cơ bản">
               {text.tactic}
             </Section>
-            <span className="mt-auto pt-1.5 text-[10px] tracking-[0.16em] text-[var(--rc-gold-dim)] uppercase">
-              Chạm để quay lại mặt trước
-            </span>
           </section>
         </div>
       )}

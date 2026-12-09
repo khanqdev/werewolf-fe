@@ -71,12 +71,10 @@ export function PlayerGrid({
                 />
                 <ReactionBubble playerId={p.id} />
               </span>
-              <div className="min-w-0 flex-1 self-start pr-6 text-left">
+              <div className="min-w-0 flex-1 self-start text-left">
                 <p className="truncate font-medium">
                   {p.displayName}
-                  {p.id === meId && <span className="ml-1 text-xs text-moon">(Bạn)</span>}
-                </p>
-                <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+
                   {!p.alive && (
                     <span className="inline-flex items-center gap-1">
                       {p.left ? (
@@ -85,11 +83,13 @@ export function PlayerGrid({
                         </>
                       ) : (
                         <>
-                          <Skull className="size-3" aria-hidden /> Đã loại
+                          <Skull className="size-3" aria-hidden />
                         </>
                       )}
                     </span>
                   )}
+                </p>
+                <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                   {talking && (
                     <span className="inline-flex items-center gap-1 text-speaking">
                       <Volume2 className="size-3" aria-hidden /> Đang nói

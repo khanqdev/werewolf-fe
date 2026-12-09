@@ -39,8 +39,8 @@ mobile (390)                         tablet (768)
 │ │Mật khẩu (tuỳ chọn)│ │             │  │ Để trống thì ai có link  │   │
 │ │(••••••••     [👁])│ │             │  │ cũng vào được.            │   │
 │ └──────────────────┘ │             │  └──────────────────────────┘   │
-├──────────────────────┤             │  [      Tiếp tục: phân vai     ]  │
-│ [ Tiếp tục: phân vai ]│             └────────────────────────────────┘
+├──────────────────────┤             │  [      Tiếp tục: Phân vai     ]  │
+│ [ Tiếp tục: Phân vai ]│             └────────────────────────────────┘
 └──────────────────────┘
 desktop (1440): 2 cột bằng nhau, tâm dọc
 ┌───────────────────────────────┬───────────────────────────────┐
@@ -48,12 +48,12 @@ desktop (1440): 2 cột bằng nhau, tâm dọc
 │                                │  ┌─────────────────────────┐  │
 │     vòng trăng 420px           │  │ form trong panel kính     │  │
 │     (8 huy hiệu quanh trăng)   │  └─────────────────────────┘  │
-│                                │  [   Tiếp tục: phân vai   ]   │
+│                                │  [   Tiếp tục: Phân vai   ]   │
 └───────────────────────────────┴───────────────────────────────┘
 ```
 
 - Vòng trăng: 120px (mobile, nằm trên tiêu đề, trái-phải căn giữa), 200px (tablet), 420px (desktop, cột trái). Mặt trăng là hình tròn `--rc-gold` 15% đục có viền `--rc-frame`; 8 huy hiệu theo [role-icons.md](../components/role-icons.md) ở chế độ "tắt" và nằm cách đều 45°. Vòng này là trang trí: `aria-hidden="true"`.
-- Form nằm trong panel kính với góc vàng. Rộng tối đa 440px. Nút chính "Tiếp tục: phân vai" cố định đáy trên mobile, nằm cuối panel trên tablet và desktop. Nút khoá đến khi tên hợp lệ, trạng thái khoá giữ chữ rõ (≥ 4.5:1), không chỉ mờ đi.
+- Form nằm trong panel kính với góc vàng. Rộng tối đa 440px. Nút chính "Tiếp tục: Phân vai" cố định đáy trên mobile, nằm cuối panel trên tablet và desktop. Nút khoá đến khi tên hợp lệ, trạng thái khoá giữ chữ rõ (≥ 4.5:1), không chỉ mờ đi.
 - Ô nhập cao 48px, nền `--input` ở 40%, viền `--border`; focus: viền `--ring` + quầng 3px.
 - Lỗi hiện ngay dưới ô (icon + chữ, ô viền `--destructive`): tên trống hoặc dưới 3 ký tự; mật khẩu có nhưng dưới 4 ký tự. Để trống mật khẩu thì không lỗi.
 - Tên phòng bắt buộc, 3–30 ký tự, bỏ khoảng trắng đầu/cuối; mật khẩu không bắt buộc, 4–32 ký tự, để trống là phòng mở. Gợi ý dưới ô mật khẩu: "Để trống thì ai có link cũng vào được."

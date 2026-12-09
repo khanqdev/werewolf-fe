@@ -1,388 +1,1361 @@
 <!doctype html>
 <html lang="vi" data-phase="night">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Ma Sói – Tạo phòng và phân vai (bản thiết kế 2)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet" />
-<style>
-:root {
-  --background:#0d0f1e; --foreground:#e8e6f0; --card:#171a30; --popover:#1c2038;
-  --primary:#f2a93b; --primary-foreground:#1a1206; --secondary:#252a48; --muted:#1c2038;
-  --muted-foreground:#9a98b5; --accent:#2b3157; --destructive:#b3263a; --border:#2b3052; --input:#2b3052; --ring:#f2a93b;
-  --wolf:#f0525f; --wolf-surface:#3a1520; --village:#5bc99a; --village-surface:#10322a;
-  --moon:#7fa8ff; --speaking:#5bc99a;
-  --phase-glow:radial-gradient(120% 80% at 50% -10%, #2a2f63 0%, transparent 60%);
-  --rc-gold:#e8c25a; --rc-frame:rgba(232,194,90,.35);
-  --font-ui:'Be Vietnam Pro',system-ui,sans-serif; --font-title:'Lora',Georgia,serif;
-  --card-radius:.75rem; --dur-base:220ms; --ease:cubic-bezier(.22,1,.36,1);
-}
-*{box-sizing:border-box}
-html{color-scheme:dark}
-body{margin:0;min-height:100dvh;background:var(--background) var(--phase-glow) no-repeat;color:var(--foreground);font:400 15px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;left:50%;top:-30vmax;width:90vmax;height:90vmax;transform:translateX(-50%);border-radius:50%;
-  box-shadow:0 0 0 1px rgba(232,194,90,.12),0 0 0 14vmax rgba(0,0,0,0),inset 0 0 0 1px rgba(232,194,90,.07);pointer-events:none;z-index:0}
-body::after{content:"";position:fixed;left:50%;top:-22vmax;width:74vmax;height:74vmax;transform:translateX(-50%);border-radius:50%;
-  border:1px solid rgba(232,194,90,.1);pointer-events:none;z-index:0}
-h1,h2,h3{font-family:var(--font-title);margin:0;font-weight:600}
-button,input{font:inherit;color:inherit}
-svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
-:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ma Sói – Tạo phòng và phân vai (bản thiết kế 2)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --background: #0d0f1e;
+        --foreground: #e8e6f0;
+        --card: #171a30;
+        --popover: #1c2038;
+        --primary: #f2a93b;
+        --primary-foreground: #1a1206;
+        --secondary: #252a48;
+        --muted: #1c2038;
+        --muted-foreground: #9a98b5;
+        --accent: #2b3157;
+        --destructive: #b3263a;
+        --border: #2b3052;
+        --input: #2b3052;
+        --ring: #f2a93b;
+        --wolf: #f0525f;
+        --wolf-surface: #3a1520;
+        --village: #5bc99a;
+        --village-surface: #10322a;
+        --moon: #7fa8ff;
+        --speaking: #5bc99a;
+        --phase-glow: radial-gradient(120% 80% at 50% -10%, #2a2f63 0%, transparent 60%);
+        --rc-gold: #e8c25a;
+        --rc-frame: rgba(232, 194, 90, 0.35);
+        --font-ui: 'Be Vietnam Pro', system-ui, sans-serif;
+        --font-title: 'Lora', Georgia, serif;
+        --card-radius: 0.75rem;
+        --dur-base: 220ms;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--background) var(--phase-glow) no-repeat;
+        color: var(--foreground);
+        font: 400 15px/1.5 var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        left: 50%;
+        top: -30vmax;
+        width: 90vmax;
+        height: 90vmax;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 1px rgba(232, 194, 90, 0.12),
+          0 0 0 14vmax rgba(0, 0, 0, 0),
+          inset 0 0 0 1px rgba(232, 194, 90, 0.07);
+        pointer-events: none;
+        z-index: 0;
+      }
+      body::after {
+        content: '';
+        position: fixed;
+        left: 50%;
+        top: -22vmax;
+        width: 74vmax;
+        height: 74vmax;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        border: 1px solid rgba(232, 194, 90, 0.1);
+        pointer-events: none;
+        z-index: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-title);
+        margin: 0;
+        font-weight: 600;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      svg.i {
+        width: 1em;
+        height: 1em;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
 
-/* preview switcher (not part of the design) */
-.tabs{position:fixed;z-index:20;bottom:104px;right:8px;display:flex;gap:2px;background:#0008;border:1px solid var(--border);border-radius:999px;padding:3px;backdrop-filter:blur(8px)}
-.tabs button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:12px;color:var(--muted-foreground);cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);font-weight:600}
+      /* preview switcher (not part of the design) */
+      .tabs {
+        position: fixed;
+        z-index: 20;
+        bottom: 104px;
+        right: 8px;
+        display: flex;
+        gap: 2px;
+        background: #0008;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px;
+        backdrop-filter: blur(8px);
+      }
+      .tabs button {
+        border: 0;
+        background: none;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        color: var(--muted-foreground);
+        cursor: pointer;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 600;
+      }
 
-@media (min-width:640px){.tabs{bottom:8px}}
-.screen{position:relative;z-index:1;display:none}
-.screen.on{display:block}
+      @media (min-width: 640px) {
+        .tabs {
+          bottom: 8px;
+        }
+      }
+      .screen {
+        position: relative;
+        z-index: 1;
+        display: none;
+      }
+      .screen.on {
+        display: block;
+      }
 
-/* glass panel with gold corner ticks */
-.glass{position:relative;background:color-mix(in oklab,var(--card) 72%,transparent);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--card-radius);padding:20px}
-.glass::before,.glass::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--rc-frame);pointer-events:none}
-.glass::before{top:6px;left:6px;border-right:0;border-bottom:0}
-.glass::after{bottom:6px;right:6px;border-left:0;border-top:0}
+      /* glass panel with gold corner ticks */
+      .glass {
+        position: relative;
+        background: color-mix(in oklab, var(--card) 72%, transparent);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+        padding: 20px;
+      }
+      .glass::before,
+      .glass::after {
+        content: '';
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border: 1px solid var(--rc-frame);
+        pointer-events: none;
+      }
+      .glass::before {
+        top: 6px;
+        left: 6px;
+        border-right: 0;
+        border-bottom: 0;
+      }
+      .glass::after {
+        bottom: 6px;
+        right: 6px;
+        border-left: 0;
+        border-top: 0;
+      }
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--card-radius);border:1px solid var(--border);background:var(--secondary);cursor:pointer;font-weight:600}
-.btn-primary{background:var(--primary);color:var(--primary-foreground);border-color:transparent;box-shadow:0 0 28px color-mix(in oklab,var(--primary) 28%,transparent)}
-.btn[aria-disabled=true]{background:color-mix(in oklab,var(--primary) 30%,var(--card));color:#f3e3c3;box-shadow:none;cursor:not-allowed}
-.icon-btn{width:44px;height:44px;padding:0;border-radius:50%;background:none;border:1px solid transparent;display:inline-grid;place-items:center;cursor:pointer;font-size:20px}
-.icon-btn:hover{background:var(--accent)}
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: var(--card-radius);
+        border: 1px solid var(--border);
+        background: var(--secondary);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: transparent;
+        box-shadow: 0 0 28px color-mix(in oklab, var(--primary) 28%, transparent);
+      }
+      .btn[aria-disabled='true'] {
+        background: color-mix(in oklab, var(--primary) 30%, var(--card));
+        color: #f3e3c3;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        background: none;
+        border: 1px solid transparent;
+        display: inline-grid;
+        place-items: center;
+        cursor: pointer;
+        font-size: 20px;
+      }
+      .icon-btn:hover {
+        background: var(--accent);
+      }
 
-/* ===== Screen 1: create ===== */
-.create{min-height:100dvh;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto 1fr;align-items:start;max-width:560px;margin:0 auto;padding:12px 16px 96px}
-.create .back{justify-self:start;margin-left:-8px}
-.hero{display:grid;justify-items:center;gap:8px;margin:0 0 12px}
-.moonring{--r:120px;position:relative;width:var(--r);height:var(--r);margin:4px auto}
-.moonring .moon{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6dc8a,#e8c25a 55%,#b08d2e);opacity:.9;box-shadow:0 0 40px rgba(232,194,90,.35)}
-.moonring .badge{position:absolute;left:50%;top:50%;width:calc(var(--r)*.2);height:calc(var(--r)*.2);margin:calc(var(--r)*-.1);
-  transform:rotate(var(--a)) translateY(calc(var(--r)*-.46)) rotate(calc(var(--a)*-1))}
-.moonring .badge{font-size:calc(var(--r)*.1)}
-h1.title{font-size:28px;line-height:1.2;text-align:center}
-.form-wrap .glass{display:grid;gap:16px}
-.field label{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px}
-.field .count{font-weight:400;color:var(--muted-foreground)}
-.input{display:flex;align-items:center;min-height:48px;border:1px solid var(--border);border-radius:var(--card-radius);background:color-mix(in oklab,var(--input) 40%,transparent);padding:0 14px;transition:box-shadow var(--dur-base)}
-.input:focus-within{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 25%,transparent)}
-.input input{flex:1;min-width:0;background:none;border:0;outline:0;height:46px}
-.input input::placeholder{color:var(--muted-foreground)}
-.input.err{border-color:var(--destructive)}
-.hint,.errmsg{font-size:13px;margin:6px 0 0;color:var(--muted-foreground)}
-.errmsg{color:#ff8c99;display:none;align-items:center;gap:6px}
-.input.err + .errmsg{display:flex}
-.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--background) 60%,transparent);z-index:5}
-.cta .btn{width:100%;max-width:528px;margin:0 auto;display:flex}
+      /* ===== Screen 1: create ===== */
+      .create {
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr;
+        align-items: start;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 12px 16px 96px;
+      }
+      .create .back {
+        justify-self: start;
+        margin-left: -8px;
+      }
+      .hero {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        margin: 0 0 12px;
+      }
+      .moonring {
+        --r: 120px;
+        position: relative;
+        width: var(--r);
+        height: var(--r);
+        margin: 4px auto;
+      }
+      .moonring .moon {
+        position: absolute;
+        inset: 30%;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #f6dc8a, #e8c25a 55%, #b08d2e);
+        opacity: 0.9;
+        box-shadow: 0 0 40px rgba(232, 194, 90, 0.35);
+      }
+      .moonring .badge {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(var(--r) * 0.2);
+        height: calc(var(--r) * 0.2);
+        margin: calc(var(--r) * -0.1);
+        transform: rotate(var(--a)) translateY(calc(var(--r) * -0.46)) rotate(calc(var(--a) * -1));
+      }
+      .moonring .badge {
+        font-size: calc(var(--r) * 0.1);
+      }
+      h1.title {
+        font-size: 28px;
+        line-height: 1.2;
+        text-align: center;
+      }
+      .form-wrap .glass {
+        display: grid;
+        gap: 16px;
+      }
+      .field label {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+      .field .count {
+        font-weight: 400;
+        color: var(--muted-foreground);
+      }
+      .input {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+        background: color-mix(in oklab, var(--input) 40%, transparent);
+        padding: 0 14px;
+        transition: box-shadow var(--dur-base);
+      }
+      .input:focus-within {
+        border-color: var(--ring);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+      }
+      .input input {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: 0;
+        outline: 0;
+        height: 46px;
+      }
+      .input input::placeholder {
+        color: var(--muted-foreground);
+      }
+      .input.err {
+        border-color: var(--destructive);
+      }
+      .hint,
+      .errmsg {
+        font-size: 13px;
+        margin: 6px 0 0;
+        color: var(--muted-foreground);
+      }
+      .errmsg {
+        color: #ff8c99;
+        display: none;
+        align-items: center;
+        gap: 6px;
+      }
+      .input.err + .errmsg {
+        display: flex;
+      }
+      .cta {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        background: linear-gradient(0deg, var(--background) 60%, transparent);
+        z-index: 5;
+      }
+      .cta .btn {
+        width: 100%;
+        max-width: 528px;
+        margin: 0 auto;
+        display: flex;
+      }
 
-@media (min-width:640px){
-  .moonring{--r:200px}
-  .create{padding-bottom:48px;max-width:640px}
-  .cta{position:static;background:none;padding:16px 0 0}
-  .cta .btn{max-width:none}
-}
-@media (min-width:1024px){
-  .create{max-width:1180px;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:64px;align-items:center;padding-top:20px}
-  .create .back{grid-column:1/-1}
-  .hero{align-self:center;margin:0}
-  .hero .title{display:none}
-  .moonring{--r:420px}
-  .form-wrap{max-width:440px}
-  .form-wrap h1.title{display:block;text-align:left;font-size:32px;margin-bottom:16px}
-}
-.form-wrap h1.title{display:none}
-@media (max-width:1023px){ .hero h1.title{display:block} }
-@media (min-width:1024px){ .form-wrap h1.title{display:block} .hero h1.title{display:none} }
+      @media (min-width: 640px) {
+        .moonring {
+          --r: 200px;
+        }
+        .create {
+          padding-bottom: 48px;
+          max-width: 640px;
+        }
+        .cta {
+          position: static;
+          background: none;
+          padding: 16px 0 0;
+        }
+        .cta .btn {
+          max-width: none;
+        }
+      }
+      @media (min-width: 1024px) {
+        .create {
+          max-width: 1180px;
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: auto 1fr;
+          column-gap: 64px;
+          align-items: center;
+          padding-top: 20px;
+        }
+        .create .back {
+          grid-column: 1/-1;
+        }
+        .hero {
+          align-self: center;
+          margin: 0;
+        }
+        .hero .title {
+          display: none;
+        }
+        .moonring {
+          --r: 420px;
+        }
+        .form-wrap {
+          max-width: 440px;
+        }
+        .form-wrap h1.title {
+          display: block;
+          text-align: left;
+          font-size: 32px;
+          margin-bottom: 16px;
+        }
+      }
+      .form-wrap h1.title {
+        display: none;
+      }
+      @media (max-width: 1023px) {
+        .hero h1.title {
+          display: block;
+        }
+      }
+      @media (min-width: 1024px) {
+        .form-wrap h1.title {
+          display: block;
+        }
+        .hero h1.title {
+          display: none;
+        }
+      }
 
-/* ===== role badge ===== */
-.badge{display:grid;place-items:center;border-radius:50%;background:var(--secondary);color:var(--muted-foreground);border:1.5px dashed var(--muted-foreground);transition:all var(--dur-base)}
-.badge svg{width:50%;height:50%}
-.moonring .badge{opacity:.4}
-.t-wolf{--tc:var(--wolf);--ts:var(--wolf-surface)}
-.t-vil{--tc:var(--village);--ts:var(--village-surface)}
-.badge.on{background:var(--ts);color:var(--tc);border:1.5px solid color-mix(in oklab,var(--tc) 70%,transparent);
-  box-shadow:0 0 0 4px color-mix(in oklab,var(--tc) 18%,transparent),0 0 24px color-mix(in oklab,var(--tc) 35%,transparent)}
-.moonring .badge{background:var(--ts);color:var(--tc);border:1.5px solid color-mix(in oklab,var(--tc) 70%,transparent);box-shadow:none}
+      /* ===== role badge ===== */
+      .badge {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--secondary);
+        color: var(--muted-foreground);
+        border: 1.5px dashed var(--muted-foreground);
+        transition: all var(--dur-base);
+      }
+      .badge svg {
+        width: 50%;
+        height: 50%;
+      }
+      .moonring .badge {
+        opacity: 0.4;
+      }
+      .t-wolf {
+        --tc: var(--wolf);
+        --ts: var(--wolf-surface);
+      }
+      .t-vil {
+        --tc: var(--village);
+        --ts: var(--village-surface);
+      }
+      .badge.on {
+        background: var(--ts);
+        color: var(--tc);
+        border: 1.5px solid color-mix(in oklab, var(--tc) 70%, transparent);
+        box-shadow:
+          0 0 0 4px color-mix(in oklab, var(--tc) 18%, transparent),
+          0 0 24px color-mix(in oklab, var(--tc) 35%, transparent);
+      }
+      .moonring .badge {
+        background: var(--ts);
+        color: var(--tc);
+        border: 1.5px solid color-mix(in oklab, var(--tc) 70%, transparent);
+        box-shadow: none;
+      }
 
-/* ===== Screen 2: room ===== */
-.room{max-width:720px;margin:0 auto;padding:12px 16px 120px}
-.rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.rhead h1{font-size:24px;line-height:1.25;display:flex;align-items:center;gap:8px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:color-mix(in oklab,var(--card) 80%,transparent);cursor:pointer;font-size:14px}
-.chip b{letter-spacing:.06em}
-.seatsbar{display:flex;align-items:center;gap:10px;margin:6px 0 14px;color:var(--muted-foreground);font-size:14px}
-.dots{display:flex;gap:6px;flex-wrap:wrap}
-.dots i{width:10px;height:10px;border-radius:50%;border:1px solid var(--border)}
-.dots i.f{background:var(--primary);border-color:var(--primary);box-shadow:0 0 8px color-mix(in oklab,var(--primary) 60%,transparent)}
-.warn{color:var(--primary)}
-.mode{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;padding:3px;background:color-mix(in oklab,var(--card) 70%,transparent)}
-.seg button{border:0;background:none;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted-foreground)}
-.seg button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);font-weight:600}
-.link{background:none;border:0;color:var(--moon);cursor:pointer;min-height:44px;padding:0 8px}
-.group h2{font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--muted-foreground);display:flex;align-items:center;gap:8px;margin:18px 0 10px}
-.group h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc)}
-.grid{display:grid;gap:10px;grid-template-columns:1fr}
-@media (min-width:480px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:1024px){.grid{grid-template-columns:repeat(4,1fr)}}
+      /* ===== Screen 2: room ===== */
+      .room {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 12px 16px 120px;
+      }
+      .rhead {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .rhead h1 {
+        font-size: 24px;
+        line-height: 1.25;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: color-mix(in oklab, var(--card) 80%, transparent);
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .chip b {
+        letter-spacing: 0.06em;
+      }
+      .seatsbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 6px 0 14px;
+        color: var(--muted-foreground);
+        font-size: 14px;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .dots i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+      }
+      .dots i.f {
+        background: var(--primary);
+        border-color: var(--primary);
+        box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 60%, transparent);
+      }
+      .warn {
+        color: var(--primary);
+      }
+      .mode {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px;
+        background: color-mix(in oklab, var(--card) 70%, transparent);
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 14px;
+        color: var(--muted-foreground);
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-weight: 600;
+      }
+      .link {
+        background: none;
+        border: 0;
+        color: var(--moon);
+        cursor: pointer;
+        min-height: 44px;
+        padding: 0 8px;
+      }
+      .group h2 {
+        font-family: var(--font-ui);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted-foreground);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 18px 0 10px;
+      }
+      .group h2::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--tc);
+      }
+      .grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 480px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 768px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (min-width: 1024px) {
+        .grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
 
-.tile{position:relative;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"b n c" "b d c";align-items:center;column-gap:12px;
-  padding:14px;min-height:72px;border-radius:var(--card-radius);border:1px solid var(--border);
-  background:linear-gradient(180deg,color-mix(in oklab,var(--tc) 8%,var(--card)),var(--card));opacity:.7;transition:all var(--dur-base)}
-.tile.on{opacity:1;border-color:color-mix(in oklab,var(--tc) 45%,transparent)}
-.tile .badge{grid-area:b;width:48px;height:48px;font-size:48px}
-.tile .nm{grid-area:n;font:600 16px/1.2 var(--font-title);align-self:end}
-.tile .ds{grid-area:d;font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start;margin-top:2px}
-.tile .ctl{grid-area:c;display:flex;align-items:center;gap:4px}
-.tile .info{display:none}
-@media (min-width:480px){
-  .tile{grid-template-columns:1fr auto;grid-template-areas:"b i" "n n" "d d" "c c";min-height:132px;align-items:start;row-gap:2px}
-  .tile .nm{align-self:start;margin-top:8px}
-  .tile .ctl{margin-top:8px;justify-self:start}
-  .tile .info{display:grid;grid-area:i;justify-self:end}
-}
-@media (min-width:1024px){ .tile .badge{width:56px;height:56px;font-size:56px} }
-.step{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--secondary);display:grid;place-items:center;cursor:pointer;font-size:18px}
-.step:disabled{opacity:.4;cursor:not-allowed}
-.num{min-width:28px;text-align:center;font-weight:700;font-size:18px}
-.sw{position:relative;width:48px;height:28px;border-radius:999px;background:var(--secondary);border:1px solid var(--border);cursor:pointer;padding:0}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted-foreground);transition:transform var(--dur-base) var(--ease)}
-.sw[aria-checked=true]{background:var(--primary);border-color:var(--primary)}
-.sw[aria-checked=true]::after{transform:translateX(20px);background:var(--primary-foreground)}
-.sw-wrap{display:grid;place-items:center;min-width:44px;min-height:44px}
+      .tile {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: 'b n c' 'b d c';
+        align-items: center;
+        column-gap: 12px;
+        padding: 14px;
+        min-height: 72px;
+        border-radius: var(--card-radius);
+        border: 1px solid var(--border);
+        background: linear-gradient(
+          180deg,
+          color-mix(in oklab, var(--tc) 8%, var(--card)),
+          var(--card)
+        );
+        opacity: 0.7;
+        transition: all var(--dur-base);
+      }
+      .tile.on {
+        opacity: 1;
+        border-color: color-mix(in oklab, var(--tc) 45%, transparent);
+      }
+      .tile .badge {
+        grid-area: b;
+        width: 48px;
+        height: 48px;
+        font-size: 48px;
+      }
+      .tile .nm {
+        grid-area: n;
+        font: 600 16px/1.2 var(--font-title);
+        align-self: end;
+      }
+      .tile .ds {
+        grid-area: d;
+        font-size: 12px;
+        color: var(--muted-foreground);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        align-self: start;
+        margin-top: 2px;
+      }
+      .tile .ctl {
+        grid-area: c;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .tile .info {
+        display: none;
+      }
+      @media (min-width: 480px) {
+        .tile {
+          grid-template-columns: 1fr auto;
+          grid-template-areas: 'b i' 'n n' 'd d' 'c c';
+          min-height: 132px;
+          align-items: start;
+          row-gap: 2px;
+        }
+        .tile .nm {
+          align-self: start;
+          margin-top: 8px;
+        }
+        .tile .ctl {
+          margin-top: 8px;
+          justify-self: start;
+        }
+        .tile .info {
+          display: grid;
+          grid-area: i;
+          justify-self: end;
+        }
+      }
+      @media (min-width: 1024px) {
+        .tile .badge {
+          width: 56px;
+          height: 56px;
+          font-size: 56px;
+        }
+      }
+      .step {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--secondary);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        font-size: 18px;
+      }
+      .step:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .num {
+        min-width: 28px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .sw {
+        position: relative;
+        width: 48px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--secondary);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        padding: 0;
+      }
+      .sw::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--muted-foreground);
+        transition: transform var(--dur-base) var(--ease);
+      }
+      .sw[aria-checked='true'] {
+        background: var(--primary);
+        border-color: var(--primary);
+      }
+      .sw[aria-checked='true']::after {
+        transform: translateX(20px);
+        background: var(--primary-foreground);
+      }
+      .sw-wrap {
+        display: grid;
+        place-items: center;
+        min-width: 44px;
+        min-height: 44px;
+      }
 
-.cols{display:block}
-.side{margin-top:20px}
-.players{display:grid;gap:8px}
-.pl{display:flex;align-items:center;gap:10px;min-height:48px}
-.av{width:40px;height:40px;border-radius:50%;background:var(--accent);display:grid;place-items:center;border:1px solid var(--border);font-size:20px;color:var(--muted-foreground)}
-.pl.empty .av{background:none;border-style:dashed}
-.pl.empty{color:var(--muted-foreground)}
-.pl small{color:var(--muted-foreground)}
-.meta{font-size:13px;color:var(--muted-foreground);margin:12px 0 4px}
-.chat{margin-top:20px}
-.chat h2{font-size:18px;margin-bottom:8px}
-.msgs{min-height:64px;color:var(--muted-foreground);padding:12px 14px;border:1px solid var(--border);border-radius:var(--card-radius);background:color-mix(in oklab,var(--card) 60%,transparent)}
-.say{display:flex;gap:8px;margin-top:8px}
-.say .input{flex:1}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--background) 70%,transparent)}
-.bar .in{max-width:688px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
-.bar .note{grid-column:1/-1;font-size:13px;color:var(--primary);text-align:center}
-.sel{min-height:48px;border-radius:var(--card-radius);border:1px solid var(--border);background:var(--secondary);padding:0 12px}
-.dbar{display:none}
-@media (min-width:1024px){
-  .room{max-width:1280px;padding:16px 32px 48px}
-  .cols{display:grid;grid-template-columns:minmax(0,880px) 360px;gap:32px;justify-content:center}
-  .side{margin-top:0;position:sticky;top:16px;align-self:start}
-  .bar{position:static;background:none;padding:0}
-  .bar .in{max-width:none;grid-template-columns:1fr}
-  .dbar{display:block}
-  .only-m{display:none}
-}
-</style>
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="claw" viewBox="0 0 24 24"><path d="M8 3c1.4 6-.6 12-5 18"/><path d="M14 3c1.4 6-.6 12-5 18"/><path d="M20 3c1.4 6-.6 12-5 18"/></symbol>
-  <symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M7.5 20.5h9"/><path d="M8.2 16.4 7 20.5M15.8 16.4l1.2 4.1"/><path d="M8.6 8.2a4 4 0 0 1 2.6-2"/><path d="M12.5 9.2v3M11 10.7h3"/></symbol>
-  <symbol id="paw" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></symbol>
-  <symbol id="house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
-  <symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
-  <symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
-  <symbol id="micoff" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></symbol>
-  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-  <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
-  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
-  <symbol id="lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-  <symbol id="send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
-  <symbol id="crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
-  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
-  <symbol id="warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
-  <symbol id="chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
-</svg>
+      .cols {
+        display: block;
+      }
+      .side {
+        margin-top: 20px;
+      }
+      .players {
+        display: grid;
+        gap: 8px;
+      }
+      .pl {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+      }
+      .av {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        font-size: 20px;
+        color: var(--muted-foreground);
+      }
+      .pl.empty .av {
+        background: none;
+        border-style: dashed;
+      }
+      .pl.empty {
+        color: var(--muted-foreground);
+      }
+      .pl small {
+        color: var(--muted-foreground);
+      }
+      .meta {
+        font-size: 13px;
+        color: var(--muted-foreground);
+        margin: 12px 0 4px;
+      }
+      .chat {
+        margin-top: 20px;
+      }
+      .chat h2 {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .msgs {
+        min-height: 64px;
+        color: var(--muted-foreground);
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+        background: color-mix(in oklab, var(--card) 60%, transparent);
+      }
+      .say {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .say .input {
+        flex: 1;
+      }
+      .bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        background: linear-gradient(0deg, var(--background) 70%, transparent);
+      }
+      .bar .in {
+        max-width: 688px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      .bar .note {
+        grid-column: 1/-1;
+        font-size: 13px;
+        color: var(--primary);
+        text-align: center;
+      }
+      .sel {
+        min-height: 48px;
+        border-radius: var(--card-radius);
+        border: 1px solid var(--border);
+        background: var(--secondary);
+        padding: 0 12px;
+      }
+      .dbar {
+        display: none;
+      }
+      @media (min-width: 1024px) {
+        .room {
+          max-width: 1280px;
+          padding: 16px 32px 48px;
+        }
+        .cols {
+          display: grid;
+          grid-template-columns: minmax(0, 880px) 360px;
+          gap: 32px;
+          justify-content: center;
+        }
+        .side {
+          margin-top: 0;
+          position: sticky;
+          top: 16px;
+          align-self: start;
+        }
+        .bar {
+          position: static;
+          background: none;
+          padding: 0;
+        }
+        .bar .in {
+          max-width: none;
+          grid-template-columns: 1fr;
+        }
+        .dbar {
+          display: block;
+        }
+        .only-m {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="claw" viewBox="0 0 24 24">
+        <path d="M8 3c1.4 6-.6 12-5 18" />
+        <path d="M14 3c1.4 6-.6 12-5 18" />
+        <path d="M20 3c1.4 6-.6 12-5 18" />
+      </symbol>
+      <symbol id="ball" viewBox="0 0 24 24">
+        <circle cx="12" cy="10" r="7" />
+        <path d="M7.5 20.5h9" />
+        <path d="M8.2 16.4 7 20.5M15.8 16.4l1.2 4.1" />
+        <path d="M8.6 8.2a4 4 0 0 1 2.6-2" />
+        <path d="M12.5 9.2v3M11 10.7h3" />
+      </symbol>
+      <symbol id="paw" viewBox="0 0 24 24">
+        <circle cx="11" cy="4" r="2" />
+        <circle cx="18" cy="8" r="2" />
+        <circle cx="20" cy="16" r="2" />
+        <path
+          d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"
+        />
+      </symbol>
+      <symbol id="house" viewBox="0 0 24 24">
+        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+        <path
+          d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+        />
+      </symbol>
+      <symbol id="shield" viewBox="0 0 24 24">
+        <path
+          d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+        />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="flask" viewBox="0 0 24 24">
+        <path
+          d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"
+        />
+        <path d="M6.453 15h11.094" />
+        <path d="M8.5 2h7" />
+      </symbol>
+      <symbol id="aim" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M22 12h-4M6 12H2M12 6V2M12 22v-4" />
+      </symbol>
+      <symbol id="micoff" viewBox="0 0 24 24">
+        <path d="M12 19v3" />
+        <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+        <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" />
+        <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" />
+        <path d="m2 2 20 20" />
+        <path d="M9 9v3a3 3 0 0 0 5.12 2.12" />
+      </symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+      <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5" /></symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path
+          d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"
+        />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect width="14" height="14" x="8" y="8" rx="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect width="18" height="11" x="3" y="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="send" viewBox="0 0 24 24">
+        <path
+          d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
+        />
+        <path d="m21.854 2.147-10.94 10.939" />
+      </symbol>
+      <symbol id="crown" viewBox="0 0 24 24">
+        <path
+          d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"
+        />
+        <path d="M5 21h14" />
+      </symbol>
+      <symbol id="user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </symbol>
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4M12 8h.01" />
+      </symbol>
+      <symbol id="warn" viewBox="0 0 24 24">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+        <path d="M12 9v4M12 17h.01" />
+      </symbol>
+      <symbol id="chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol>
+    </svg>
 
-<div class="tabs" role="group" aria-label="Xem thử màn hình (không thuộc thiết kế)">
-  <button data-go="create" aria-pressed="true">Tạo phòng</button>
-  <button data-go="room" aria-pressed="false">Phân vai</button>
-</div>
-
-<!-- ============ SCREEN 1 ============ -->
-<main class="screen on" id="create">
-  <div class="create">
-    <button class="icon-btn back" aria-label="Quay lại"><svg class="i"><use href="#back"/></svg></button>
-    <div class="hero">
-      <div class="moonring" aria-hidden="true" id="ring"><div class="moon"></div></div>
-      <h1 class="title">Tạo phòng</h1>
+    <div class="tabs" role="group" aria-label="Xem thử màn hình (không thuộc thiết kế)">
+      <button data-go="create" aria-pressed="true">Tạo phòng</button>
+      <button data-go="room" aria-pressed="false">Phân vai</button>
     </div>
-    <div class="form-wrap">
-      <h1 class="title">Tạo phòng</h1>
-      <form class="glass" id="f" novalidate>
-        <div class="field">
-          <label for="name"><span>Tên phòng *</span><span class="count" id="cnt">0/30</span></label>
-          <div class="input" id="nbox"><input id="name" maxlength="30" placeholder="Làng Sói Đêm Rằm" autocomplete="off" aria-describedby="nerr" /></div>
-          <p class="errmsg" id="nerr"><svg class="i"><use href="#warn"/></svg>Tên phòng cần từ 3 đến 30 ký tự.</p>
+
+    <!-- ============ SCREEN 1 ============ -->
+    <main class="screen on" id="create">
+      <div class="create">
+        <button class="icon-btn back" aria-label="Quay lại">
+          <svg class="i"><use href="#back" /></svg>
+        </button>
+        <div class="hero">
+          <div class="moonring" aria-hidden="true" id="ring"><div class="moon"></div></div>
+          <h1 class="title">Tạo phòng</h1>
         </div>
-        <div class="field">
-          <label for="pw"><span>Mật khẩu (không bắt buộc)</span></label>
-          <div class="input" id="pbox"><input id="pw" type="password" autocomplete="off" aria-describedby="perr" /><button type="button" class="icon-btn" id="eye" aria-label="Hiện mật khẩu"><svg class="i"><use href="#eye"/></svg></button></div>
-          <p class="errmsg" id="perr"><svg class="i"><use href="#warn"/></svg>Mật khẩu cần từ 4 đến 32 ký tự.</p>
-          <p class="hint">Để trống thì ai có link cũng vào được.</p>
+        <div class="form-wrap">
+          <h1 class="title">Tạo phòng</h1>
+          <form class="glass" id="f" novalidate>
+            <div class="field">
+              <label for="name"
+                ><span>Tên phòng *</span><span class="count" id="cnt">0/30</span></label
+              >
+              <div class="input" id="nbox">
+                <input
+                  id="name"
+                  maxlength="30"
+                  placeholder="Làng Sói Đêm Rằm"
+                  autocomplete="off"
+                  aria-describedby="nerr"
+                />
+              </div>
+              <p class="errmsg" id="nerr">
+                <svg class="i"><use href="#warn" /></svg>Tên phòng cần từ 3 đến 30 ký tự.
+              </p>
+            </div>
+            <div class="field">
+              <label for="pw"><span>Mật khẩu (không bắt buộc)</span></label>
+              <div class="input" id="pbox">
+                <input id="pw" type="password" autocomplete="off" aria-describedby="perr" /><button
+                  type="button"
+                  class="icon-btn"
+                  id="eye"
+                  aria-label="Hiện mật khẩu"
+                >
+                  <svg class="i"><use href="#eye" /></svg>
+                </button>
+              </div>
+              <p class="errmsg" id="perr">
+                <svg class="i"><use href="#warn" /></svg>Mật khẩu cần từ 4 đến 32 ký tự.
+              </p>
+              <p class="hint">Để trống thì ai có link cũng vào được.</p>
+            </div>
+          </form>
+          <div class="cta">
+            <button class="btn btn-primary" id="go" type="submit" form="f" aria-disabled="true">
+              Tiếp tục: Phân vai
+            </button>
+          </div>
         </div>
-      </form>
-      <div class="cta"><button class="btn btn-primary" id="go" type="submit" form="f" aria-disabled="true">Tiếp tục: phân vai</button></div>
-    </div>
-  </div>
-</main>
-
-<!-- ============ SCREEN 2 ============ -->
-<main class="screen" id="room">
-  <div class="room">
-    <div class="rhead">
-      <h1><span id="rname">Làng Sói Đêm Rằm</span> <svg class="i" id="lk" style="display:none;font-size:18px"><use href="#lock"/></svg></h1>
-      <button class="link">Rời phòng</button>
-    </div>
-    <div class="chips">
-      <button class="chip"><svg class="i"><use href="#copy"/></svg><b>EWA38S</b></button>
-      <button class="chip">Sao chép link</button>
-    </div>
-    <div class="cols">
-      <div class="main">
-        <div class="seatsbar" aria-live="polite"><div class="dots" id="dots"></div><span id="seatTxt"></span></div>
-        <div class="mode">
-          <span>Chia vai</span>
-          <div class="seg" role="group" aria-label="Cách chia vai"><button aria-pressed="true">Tự lật thẻ</button><button aria-pressed="false">Hệ thống chia</button></div>
-          <button class="link" id="sug">Gợi ý</button>
-        </div>
-        <div id="groups"></div>
-        <section class="chat" id="chat">
-          <h2>Chat</h2>
-          <div class="msgs">Chưa có tin nhắn nào.</div>
-          <div class="say"><div class="input"><input placeholder="Nhắn cho cả phòng…" aria-label="Tin nhắn" /></div><button class="btn btn-primary" style="min-width:48px;padding:0" aria-label="Gửi"><svg class="i"><use href="#send"/></svg></button></div>
-        </section>
       </div>
-      <aside class="side glass" aria-label="Bàn chơi">
-        <h2 style="font-size:20px;margin-bottom:10px">Bàn chơi <span id="pc" style="font-family:var(--font-ui);font-size:14px;color:var(--muted-foreground)"></span></h2>
-        <div class="players" id="players"></div>
-        <p class="meta">Đêm 45s · Thảo luận 180s · Bỏ phiếu 60s</p>
-        <button class="btn" style="width:100%;margin:6px 0 12px">Thời gian</button>
-        <label class="meta" for="nar" style="display:block;margin:0 0 4px">Quản trò</label>
-        <select class="sel" id="nar" style="width:100%"><option>Tự động (hệ thống dẫn bằng chữ)</option><option>Một người chơi</option><option>Ngẫu nhiên</option></select>
-        <button class="btn" style="width:100%;margin-top:12px" id="sim">Thêm một người chơi (xem thử)</button>
-        <div class="bar dbar"><div class="in"><div class="note" id="note2"></div><button class="btn btn-primary" id="start" aria-disabled="true">Bắt đầu</button></div></div>
-      </aside>
-    </div>
-  </div>
-  <div class="bar only-m"><div class="in">
-    <div class="note" id="note"></div>
-    <select class="sel" aria-label="Quản trò"><option>Quản trò: Tự động</option><option>Một người chơi</option><option>Ngẫu nhiên</option></select>
-    <button class="btn btn-primary" id="start2" aria-disabled="true">Bắt đầu</button>
-  </div></div>
-</main>
+    </main>
 
-<script>
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const ROLES = [
-  { id:'wolf',  n:'Ma sói',           d:'Săn mồi mỗi đêm',           i:'claw',  t:'wolf', cnt:true,  v:2 },
-  { id:'cursed',n:'Sói nguyền',       d:'Biến một người thành sói',  i:'paw',   t:'wolf', cnt:false, v:0 },
-  { id:'vil',   n:'Dân làng',         d:'Một phiếu, đôi tai tinh',   i:'house', t:'vil',  cnt:true,  v:3 },
-  { id:'seer',  n:'Tiên tri',         d:'Soi một người mỗi đêm',     i:'ball',  t:'vil',  cnt:false, v:1 },
-  { id:'guard', n:'Bảo vệ',           d:'Che chở một người',         i:'shield',t:'vil',  cnt:false, v:1 },
-  { id:'witch', n:'Phù thủy',         d:'Một cứu, một độc',          i:'flask', t:'vil',  cnt:false, v:1 },
-  { id:'hunter',n:'Thợ săn',          d:'Ngã xuống kéo theo một kẻ', i:'aim',   t:'vil',  cnt:false, v:0 },
-  { id:'silencer',n:'Pháp sư câm lặng',d:'Khép miệng một người',     i:'micoff',t:'vil',  cnt:false, v:0 },
-];
-const ic = n => `<svg class="i"><use href="#${n}"/></svg>`;
+    <!-- ============ SCREEN 2 ============ -->
+    <main class="screen" id="room">
+      <div class="room">
+        <div class="rhead">
+          <h1>
+            <span id="rname">Làng Sói Đêm Rằm</span>
+            <svg class="i" id="lk" style="display: none; font-size: 18px"><use href="#lock" /></svg>
+          </h1>
+          <button class="link">Rời phòng</button>
+        </div>
+        <div class="chips">
+          <button class="chip">
+            <svg class="i"><use href="#copy" /></svg><b>EWA38S</b>
+          </button>
+          <button class="chip">Sao chép link</button>
+        </div>
+        <div class="cols">
+          <div class="main">
+            <div class="seatsbar" aria-live="polite">
+              <div class="dots" id="dots"></div>
+              <span id="seatTxt"></span>
+            </div>
+            <div class="mode">
+              <span>Chia vai</span>
+              <div class="seg" role="group" aria-label="Cách chia vai">
+                <button aria-pressed="true">Tự lật thẻ</button
+                ><button aria-pressed="false">Hệ thống chia</button>
+              </div>
+              <button class="link" id="sug">Gợi ý</button>
+            </div>
+            <div id="groups"></div>
+            <section class="chat" id="chat">
+              <h2>Chat</h2>
+              <div class="msgs">Chưa có tin nhắn nào.</div>
+              <div class="say">
+                <div class="input">
+                  <input placeholder="Nhắn cho cả phòng…" aria-label="Tin nhắn" />
+                </div>
+                <button
+                  class="btn btn-primary"
+                  style="min-width: 48px; padding: 0"
+                  aria-label="Gửi"
+                >
+                  <svg class="i"><use href="#send" /></svg>
+                </button>
+              </div>
+            </section>
+          </div>
+          <aside class="side glass" aria-label="Bàn chơi">
+            <h2 style="font-size: 20px; margin-bottom: 10px">
+              Bàn chơi
+              <span
+                id="pc"
+                style="font-family: var(--font-ui); font-size: 14px; color: var(--muted-foreground)"
+              ></span>
+            </h2>
+            <div class="players" id="players"></div>
+            <p class="meta">Đêm 45s · Thảo luận 180s · Bỏ phiếu 60s</p>
+            <button class="btn" style="width: 100%; margin: 6px 0 12px">Thời gian</button>
+            <label class="meta" for="nar" style="display: block; margin: 0 0 4px">Quản trò</label>
+            <select class="sel" id="nar" style="width: 100%">
+              <option>Tự động (hệ thống dẫn bằng chữ)</option>
+              <option>Một người chơi</option>
+              <option>Ngẫu nhiên</option>
+            </select>
+            <button class="btn" style="width: 100%; margin-top: 12px" id="sim">
+              Thêm một người chơi (xem thử)
+            </button>
+            <div class="bar dbar">
+              <div class="in">
+                <div class="note" id="note2"></div>
+                <button class="btn btn-primary" id="start" aria-disabled="true">Bắt đầu</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="bar only-m">
+        <div class="in">
+          <div class="note" id="note"></div>
+          <select class="sel" aria-label="Quản trò">
+            <option>Quản trò: Tự động</option>
+            <option>Một người chơi</option>
+            <option>Ngẫu nhiên</option>
+          </select>
+          <button class="btn btn-primary" id="start2" aria-disabled="true">Bắt đầu</button>
+        </div>
+      </div>
+    </main>
 
-/* moon ring */
-$('#ring').insertAdjacentHTML('beforeend', ROLES.map((r, k) =>
-  `<div class="badge t-${r.t}" style="--a:${k * 45}deg">${ic(r.i)}</div>`).join(''));
+    <script>
+      const $ = (s, r = document) => r.querySelector(s),
+        $$ = (s, r = document) => [...r.querySelectorAll(s)]
+      const ROLES = [
+        { id: 'wolf', n: 'Ma sói', d: 'Săn mồi mỗi đêm', i: 'claw', t: 'wolf', cnt: true, v: 2 },
+        {
+          id: 'cursed',
+          n: 'Sói nguyền',
+          d: 'Biến một người thành sói',
+          i: 'paw',
+          t: 'wolf',
+          cnt: false,
+          v: 0,
+        },
+        {
+          id: 'vil',
+          n: 'Dân làng',
+          d: 'Một phiếu, đôi tai tinh',
+          i: 'house',
+          t: 'vil',
+          cnt: true,
+          v: 3,
+        },
+        {
+          id: 'seer',
+          n: 'Tiên tri',
+          d: 'Soi một người mỗi đêm',
+          i: 'ball',
+          t: 'vil',
+          cnt: false,
+          v: 1,
+        },
+        {
+          id: 'guard',
+          n: 'Bảo vệ',
+          d: 'Che chở một người',
+          i: 'shield',
+          t: 'vil',
+          cnt: false,
+          v: 1,
+        },
+        {
+          id: 'witch',
+          n: 'Phù thủy',
+          d: 'Một cứu, một độc',
+          i: 'flask',
+          t: 'vil',
+          cnt: false,
+          v: 1,
+        },
+        {
+          id: 'hunter',
+          n: 'Thợ săn',
+          d: 'Ngã xuống kéo theo một kẻ',
+          i: 'aim',
+          t: 'vil',
+          cnt: false,
+          v: 0,
+        },
+        {
+          id: 'silencer',
+          n: 'Pháp sư câm lặng',
+          d: 'Khép miệng một người',
+          i: 'micoff',
+          t: 'vil',
+          cnt: false,
+          v: 0,
+        },
+      ]
+      const ic = (n) => `<svg class="i"><use href="#${n}"/></svg>`
 
-/* screen switch */
-function go(id) {
-  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === id));
-  scrollTo(0, 0);
-}
-$$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.go));
+      /* moon ring */
+      $('#ring').insertAdjacentHTML(
+        'beforeend',
+        ROLES.map(
+          (r, k) => `<div class="badge t-${r.t}" style="--a:${k * 45}deg">${ic(r.i)}</div>`,
+        ).join(''),
+      )
 
-/* create form */
-const name = $('#name'), pw = $('#pw'), go1 = $('#go');
-function validate(show) {
-  const nv = name.value.trim().length, pv = pw.value.length;
-  const nok = nv >= 3 && nv <= 30, pok = pv === 0 || (pv >= 4 && pv <= 32);
-  $('#cnt').textContent = `${name.value.length}/30`;
-  $('#nbox').classList.toggle('err', show && !nok);
-  $('#pbox').classList.toggle('err', show && !pok);
-  go1.setAttribute('aria-disabled', String(!(nok && pok)));
-  return nok && pok;
-}
-[name, pw].forEach(e => e.oninput = () => validate(false));
-$('#eye').onclick = () => { pw.type = pw.type === 'password' ? 'text' : 'password'; };
-$('#f').onsubmit = e => {
-  e.preventDefault();
-  if (!validate(true)) { ($('.err input') || name).focus(); return; }
-  $('#rname').textContent = name.value.trim();
-  $('#lk').style.display = pw.value ? '' : 'none';
-  go('room');
-};
+      /* screen switch */
+      function go(id) {
+        $$('.screen').forEach((s) => s.classList.toggle('on', s.id === id))
+        $$('.tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.go === id))
+        scrollTo(0, 0)
+      }
+      $$('.tabs button').forEach((b) => (b.onclick = () => go(b.dataset.go)))
 
-/* room */
-const state = Object.fromEntries(ROLES.map(r => [r.id, r.v]));
-let players = 1;
-function renderGroups() {
-  const mk = (t, title) => `<section class="group t-${t}"><h2>${title}</h2><div class="grid">` +
-    ROLES.filter(r => r.t === t).map(r => {
-      const n = state[r.id], on = n > 0;
-      const ctl = r.cnt
-        ? `<button class="step" data-d="-1" data-r="${r.id}" aria-label="Bớt ${r.n}" ${n <= 1 ? 'disabled' : ''}>${ic('minus')}</button><span class="num" aria-live="polite">${n}</span><button class="step" data-d="1" data-r="${r.id}" aria-label="Thêm ${r.n}">${ic('plus')}</button>`
-        : `<span class="sw-wrap"><button class="sw" role="switch" aria-checked="${on}" aria-label="${r.n}" data-t="${r.id}"></button></span>`;
-      return `<div class="tile t-${r.t} ${on ? 'on' : ''}" role="group" aria-label="${r.n}, ${n} người">
+      /* create form */
+      const name = $('#name'),
+        pw = $('#pw'),
+        go1 = $('#go')
+      function validate(show) {
+        const nv = name.value.trim().length,
+          pv = pw.value.length
+        const nok = nv >= 3 && nv <= 30,
+          pok = pv === 0 || (pv >= 4 && pv <= 32)
+        $('#cnt').textContent = `${name.value.length}/30`
+        $('#nbox').classList.toggle('err', show && !nok)
+        $('#pbox').classList.toggle('err', show && !pok)
+        go1.setAttribute('aria-disabled', String(!(nok && pok)))
+        return nok && pok
+      }
+      ;[name, pw].forEach((e) => (e.oninput = () => validate(false)))
+      $('#eye').onclick = () => {
+        pw.type = pw.type === 'password' ? 'text' : 'password'
+      }
+      $('#f').onsubmit = (e) => {
+        e.preventDefault()
+        if (!validate(true)) {
+          ;($('.err input') || name).focus()
+          return
+        }
+        $('#rname').textContent = name.value.trim()
+        $('#lk').style.display = pw.value ? '' : 'none'
+        go('room')
+      }
+
+      /* room */
+      const state = Object.fromEntries(ROLES.map((r) => [r.id, r.v]))
+      let players = 1
+      function renderGroups() {
+        const mk = (t, title) =>
+          `<section class="group t-${t}"><h2>${title}</h2><div class="grid">` +
+          ROLES.filter((r) => r.t === t)
+            .map((r) => {
+              const n = state[r.id],
+                on = n > 0
+              const ctl = r.cnt
+                ? `<button class="step" data-d="-1" data-r="${r.id}" aria-label="Bớt ${r.n}" ${n <= 1 ? 'disabled' : ''}>${ic('minus')}</button><span class="num" aria-live="polite">${n}</span><button class="step" data-d="1" data-r="${r.id}" aria-label="Thêm ${r.n}">${ic('plus')}</button>`
+                : `<span class="sw-wrap"><button class="sw" role="switch" aria-checked="${on}" aria-label="${r.n}" data-t="${r.id}"></button></span>`
+              return `<div class="tile t-${r.t} ${on ? 'on' : ''}" role="group" aria-label="${r.n}, ${n} người">
         <div class="badge ${on ? 'on' : ''}">${ic(r.i)}</div>
         <button class="icon-btn info" aria-label="Xem thẻ ${r.n}" style="width:36px;height:36px;font-size:16px;color:var(--muted-foreground)">${ic('info')}</button>
-        <div class="nm">${r.n}</div><div class="ds">${r.d}</div><div class="ctl">${ctl}</div></div>`;
-    }).join('') + `</div></section>`;
-  $('#groups').innerHTML = mk('wolf', 'Phe Ma Sói') + mk('vil', 'Phe Dân Làng');
-}
-function total() { return Object.values(state).reduce((a, b) => a + b, 0); }
-function renderStatus() {
-  const T = total(), ok = T >= 8 && T <= 20;
-  $('#dots').innerHTML = Array.from({ length: Math.max(T, players) }, (_, k) => `<i class="${k < players ? 'f' : ''}"></i>`).join('');
-  $('#seatTxt').textContent = `Vai: ${T} · Người chơi: ${players}/${T}`;
-  $('#pc').textContent = `${players}/${T}`;
-  let msg = '', can = false;
-  if (!ok) msg = 'Cần từ 8 đến 20 vai';
-  else if (players < T) msg = `Cần thêm ${T - players} người`;
-  else if (players > T) msg = `Thừa ${players - T} người, thêm ${players - T} vai`;
-  else can = true;
-  ['#note', '#note2'].forEach(s => $(s).textContent = msg);
-  ['#start', '#start2'].forEach(s => $(s).setAttribute('aria-disabled', String(!can)));
-  const names = ['Khang', 'Lan', 'Minh', 'Hà', 'An', 'Bảo', 'Chi', 'Dũng', 'Giang', 'Hùng', 'Khoa', 'Linh', 'Mai', 'Nam', 'Oanh', 'Phúc', 'Quang', 'Sơn', 'Thảo', 'Vy'];
-  const shown = Math.max(T, players), rows = [];
-  for (let k = 0; k < Math.min(shown, 20); k++) rows.push(k < players
-    ? `<div class="pl"><span class="av">${ic('user')}</span><div><b>${names[k]}</b> ${k === 0 ? `<small>${ic('crown')} Chủ phòng · Bạn</small>` : ''}</div></div>`
-    : `<div class="pl empty"><span class="av"></span><span>Chỗ trống</span></div>`);
-  $('#players').innerHTML = rows.join('');
-}
-function render() { renderGroups(); renderStatus(); }
-$('#groups').onclick = e => {
-  const st = e.target.closest('.step'), sw = e.target.closest('.sw');
-  if (st) state[st.dataset.r] = Math.max(1, state[st.dataset.r] + +st.dataset.d);
-  else if (sw) state[sw.dataset.t] = state[sw.dataset.t] ? 0 : 1;
-  else return;
-  render();
-};
-$('#sim').onclick = () => { players = Math.min(20, players + 1); renderStatus(); };
-$('#sug').onclick = () => { Object.assign(state, { wolf: 2, cursed: 0, vil: 3, seer: 1, guard: 1, witch: 1, hunter: 0, silencer: 0 }); render(); };
-$$('.seg button').forEach(b => b.onclick = () => $$('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)));
-render(); validate(false);
-</script>
-</body>
+        <div class="nm">${r.n}</div><div class="ds">${r.d}</div><div class="ctl">${ctl}</div></div>`
+            })
+            .join('') +
+          `</div></section>`
+        $('#groups').innerHTML = mk('wolf', 'Phe Ma Sói') + mk('vil', 'Phe Dân Làng')
+      }
+      function total() {
+        return Object.values(state).reduce((a, b) => a + b, 0)
+      }
+      function renderStatus() {
+        const T = total(),
+          ok = T >= 8 && T <= 20
+        $('#dots').innerHTML = Array.from(
+          { length: Math.max(T, players) },
+          (_, k) => `<i class="${k < players ? 'f' : ''}"></i>`,
+        ).join('')
+        $('#seatTxt').textContent = `Vai: ${T} · Người chơi: ${players}/${T}`
+        $('#pc').textContent = `${players}/${T}`
+        let msg = '',
+          can = false
+        if (!ok) msg = 'Cần từ 8 đến 20 vai'
+        else if (players < T) msg = `Cần thêm ${T - players} người`
+        else if (players > T) msg = `Thừa ${players - T} người, thêm ${players - T} vai`
+        else can = true
+        ;['#note', '#note2'].forEach((s) => ($(s).textContent = msg))
+        ;['#start', '#start2'].forEach((s) => $(s).setAttribute('aria-disabled', String(!can)))
+        const names = [
+          'Khang',
+          'Lan',
+          'Minh',
+          'Hà',
+          'An',
+          'Bảo',
+          'Chi',
+          'Dũng',
+          'Giang',
+          'Hùng',
+          'Khoa',
+          'Linh',
+          'Mai',
+          'Nam',
+          'Oanh',
+          'Phúc',
+          'Quang',
+          'Sơn',
+          'Thảo',
+          'Vy',
+        ]
+        const shown = Math.max(T, players),
+          rows = []
+        for (let k = 0; k < Math.min(shown, 20); k++)
+          rows.push(
+            k < players
+              ? `<div class="pl"><span class="av">${ic('user')}</span><div><b>${names[k]}</b> ${k === 0 ? `<small>${ic('crown')} Chủ phòng · Bạn</small>` : ''}</div></div>`
+              : `<div class="pl empty"><span class="av"></span><span>Chỗ trống</span></div>`,
+          )
+        $('#players').innerHTML = rows.join('')
+      }
+      function render() {
+        renderGroups()
+        renderStatus()
+      }
+      $('#groups').onclick = (e) => {
+        const st = e.target.closest('.step'),
+          sw = e.target.closest('.sw')
+        if (st) state[st.dataset.r] = Math.max(1, state[st.dataset.r] + +st.dataset.d)
+        else if (sw) state[sw.dataset.t] = state[sw.dataset.t] ? 0 : 1
+        else return
+        render()
+      }
+      $('#sim').onclick = () => {
+        players = Math.min(20, players + 1)
+        renderStatus()
+      }
+      $('#sug').onclick = () => {
+        Object.assign(state, {
+          wolf: 2,
+          cursed: 0,
+          vil: 3,
+          seer: 1,
+          guard: 1,
+          witch: 1,
+          hunter: 0,
+          silencer: 0,
+        })
+        render()
+      }
+      $$('.seg button').forEach(
+        (b) =>
+          (b.onclick = () =>
+            $$('.seg button').forEach((x) => x.setAttribute('aria-pressed', x === b))),
+      )
+      render()
+      validate(false)
+    </script>
+  </body>
 </html>

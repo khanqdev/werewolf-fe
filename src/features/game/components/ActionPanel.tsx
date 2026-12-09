@@ -132,7 +132,7 @@ export function ActionPanel({
         <div>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             className="h-11"
             onClick={() => send({ type: 'VOTE', targetId: null })}
           >
