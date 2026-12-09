@@ -51,7 +51,6 @@ export function PlayerList({
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{p.displayName}</p>
               <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                {p.id === meId && <span>Bạn</span>}
                 {p.isBot && (
                   <span className="inline-flex items-center gap-1">
                     <Bot className="size-3" aria-hidden /> Bot
