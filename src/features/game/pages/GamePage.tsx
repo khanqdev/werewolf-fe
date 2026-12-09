@@ -246,6 +246,21 @@ function Game({ code, session }: { code: string; session: Session }) {
             mine.role && 'lg:grid-cols-[minmax(14rem,18rem)_1fr]',
           )}
         >
+          <PlayerGrid
+            className={mine.role ? 'lg:grid-cols-3' : undefined}
+            players={g.players}
+            // My own tile is redundant next to my role card.
+            hideId={mine.role ? me?.id : undefined}
+            avatars={avatars}
+            roleOf={roleOf}
+            silencedId={g.view?.silencedId ?? null}
+            selectedId={g.choice}
+            selectable={selectable}
+            onSelect={onSelect}
+            tags={tags}
+            speaking={voice.speaking}
+            picks={picks}
+          />
           {mine.role && (
             <div className="relative flex flex-col gap-2">
               {me && <ReactionBubble playerId={me.id} className="top-2 right-2 text-4xl" />}
@@ -280,21 +295,6 @@ function Game({ code, session }: { code: string; session: Session }) {
               )}
             </div>
           )}
-          <PlayerGrid
-            className={mine.role ? 'lg:grid-cols-3' : undefined}
-            players={g.players}
-            // My own tile is redundant next to my role card.
-            hideId={mine.role ? me?.id : undefined}
-            avatars={avatars}
-            roleOf={roleOf}
-            silencedId={g.view?.silencedId ?? null}
-            selectedId={g.choice}
-            selectable={selectable}
-            onSelect={onSelect}
-            tags={tags}
-            speaking={voice.speaking}
-            picks={picks}
-          />
         </div>
       )}
 
