@@ -1,6 +1,6 @@
 import { Eye, MicOff, Moon, Skull, Sun, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/auth-store'
 import { leaveRoom } from '@/features/room/api'
@@ -29,6 +29,7 @@ import { useGameStore } from '../game-store'
 import { isChatPhase, isNightPhase, isWolf, PHASE_LABEL } from '../lib/labels'
 import { useGameSounds } from '../lib/sounds'
 import { ACTION, CHAT_CHANNEL, PHASE, ROLE, ROOM_STATUS } from '@/lib/constants'
+import { CenteredMessage } from '@/components/centered-message'
 
 /** Game screen (design S2/S3, C1–C3, W6–W9), driven by server events. */
 export function GamePage() {
@@ -68,12 +69,9 @@ function Game({ code, session }: { code: string; session: Session }) {
 
   if (join.isError)
     return (
-      <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
+      <CenteredMessage to={`/r/${code}`} action="Về phòng">
         <p role="alert">Không vào được ván này.</p>
-        <Button render={<Link to={`/r/${code}`} />} variant="outline" className="h-11">
-          Về phòng
-        </Button>
-      </main>
+      </CenteredMessage>
     )
   if (!room || !g.phase) return <p className="p-6 text-muted-foreground">Đang vào ván…</p>
 

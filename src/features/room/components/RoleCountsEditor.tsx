@@ -19,6 +19,7 @@ import {
 import { RoleBadge } from './RoleBadge'
 import { Stepper } from './Stepper'
 import { TEAM } from '@/lib/constants'
+import { IconLabel } from '@/components/icon-label'
 
 const TEAMS = [
   { team: TEAM.WOLF, label: 'Phe Ma sói', dot: 'bg-wolf' },
@@ -98,9 +99,9 @@ export function RoleCountsEditor({
         )}
       >
         {blocker && (
-          <span className="inline-flex items-center gap-1">
-            <AlertTriangle className="size-4" aria-hidden /> {blocker}
-          </span>
+          <IconLabel icon={AlertTriangle} iconClassName="size-4">
+            {blocker}
+          </IconLabel>
         )}
         {onChange && extraPlayers > 0 && extraPlayers <= room && (
           <Button

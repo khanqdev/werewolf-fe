@@ -5,6 +5,7 @@ import type { Player } from '../api'
 import { cn } from '@/lib/utils'
 import { PlayerAvatar } from './PlayerAvatar'
 import { ReactionBubble } from './Reactions'
+import { IconLabel } from '@/components/icon-label'
 
 /**
  * `seats` adds dashed "Chỗ trống" placeholders on desktop so the panel shows who is still missing.
@@ -51,32 +52,16 @@ export function PlayerList({
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{p.displayName}</p>
               <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                {p.isBot && (
-                  <span className="inline-flex items-center gap-1">
-                    <Bot className="size-3" aria-hidden /> Bot
-                  </span>
-                )}
-                {p.isHost && (
-                  <span className="inline-flex items-center gap-1">
-                    <Crown className="size-3" aria-hidden /> Chủ phòng
-                  </span>
-                )}
+                {p.isBot && <IconLabel icon={Bot}>Bot</IconLabel>}
+                {p.isHost && <IconLabel icon={Crown}>Chủ phòng</IconLabel>}
                 {talking ? (
-                  <span className="inline-flex items-center gap-1 text-speaking">
-                    <Volume2 className="size-3" aria-hidden /> Đang nói
-                  </span>
+                  <IconLabel icon={Volume2} className="text-speaking">
+                    Đang nói
+                  </IconLabel>
                 ) : (
-                  micOn && (
-                    <span className="inline-flex items-center gap-1">
-                      <Mic className="size-3" aria-hidden /> Mic bật
-                    </span>
-                  )
+                  micOn && <IconLabel icon={Mic}>Mic bật</IconLabel>
                 )}
-                {!p.connected && (
-                  <span className="inline-flex items-center gap-1">
-                    <WifiOff className="size-3" aria-hidden /> Mất kết nối
-                  </span>
-                )}
+                {!p.connected && <IconLabel icon={WifiOff}>Mất kết nối</IconLabel>}
               </p>
             </div>
             {onMute && micOn && p.id !== meId && (

@@ -12,6 +12,7 @@ import { PasswordInput } from '../components/PasswordInput'
 import { RoleMoon } from '../components/RoleMoon'
 import { useRoomStore } from '../room-store'
 import { NARRATOR_MODE } from '@/lib/constants'
+import { ErrorText } from '@/components/error-text'
 
 // Design S1 asks 3–30; BE accepts 1–40, so the stricter FE rule always passes.
 const NAME_MIN = 3
@@ -159,11 +160,7 @@ export function CreateRoomPage() {
           </div>
 
           <footer className="sticky bottom-0 mx-auto flex w-full max-w-[440px] flex-col gap-2 border-t border-border bg-background/90 p-4 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:backdrop-blur-none lg:px-0">
-            {create.isError && (
-              <p role="alert" className="text-sm text-destructive">
-                Không tạo được phòng. Thử lại sau nhé.
-              </p>
-            )}
+            {create.isError && <ErrorText>Không tạo được phòng. Thử lại sau nhé.</ErrorText>}
             <Button
               type="submit"
               aria-disabled={!valid || create.isPending}

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useId } from 'react'
 import { Combobox } from '@/components/ui/combobox'
 import { changeNarrator, type Player } from '@/features/room/api'
+import { ErrorText } from '@/components/error-text'
 
 /**
  * Host only, mid-game: hand narrating to the system or to a spectator (people with a role cannot,
@@ -40,11 +41,7 @@ export function NarratorSwitch({
         searchPlaceholder="Tìm người chơi…"
         emptyText="Không thấy ai."
       />
-      {change.isError && (
-        <span role="alert" className="text-sm text-destructive">
-          Không đổi được quản trò, thử lại nhé.
-        </span>
-      )}
+      {change.isError && <ErrorText as="span">Không đổi được quản trò, thử lại nhé.</ErrorText>}
     </div>
   )
 }

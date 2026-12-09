@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useRoomStore } from '../room-store'
+import { ErrorText } from '@/components/error-text'
 
 export const CHAT_MAX = 200
 const THROTTLE_MS = 1000
@@ -111,11 +112,7 @@ export function ChatPanel({
           <SendHorizontal aria-hidden />
         </Button>
       </form>
-      {error && (
-        <p id={errorId} role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <ErrorText id={errorId}>{error}</ErrorText>}
     </section>
   )
 }

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { LockKeyhole, LockKeyholeOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { lockRoom } from '../api'
+import { ErrorText } from '@/components/error-text'
 
 /** Host toggle: a locked room turns new people away, members can still come back. */
 export function LockRoomButton({ code, locked }: { code: string; locked: boolean }) {
@@ -23,11 +24,7 @@ export function LockRoomButton({ code, locked }: { code: string; locked: boolean
         {locked ? <LockKeyhole aria-hidden /> : <LockKeyholeOpen aria-hidden />}
         <span className="hidden md:inline">{locked ? 'Đã khoá phòng' : 'Khoá phòng'}</span>
       </Button>
-      {lock.isError && (
-        <span role="alert" className="text-sm text-destructive">
-          Không đổi được, thử lại nhé.
-        </span>
-      )}
+      {lock.isError && <ErrorText as="span">Không đổi được, thử lại nhé.</ErrorText>}
     </>
   )
 }

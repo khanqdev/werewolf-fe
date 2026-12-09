@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { Bot, Lock, LockKeyhole, Settings2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { useAuthStore } from '@/features/auth/auth-store'
 import {
   addBot,
@@ -42,6 +42,9 @@ import { useIsCompact } from '@/lib/use-media-query'
 import { LobbyMenu } from '../components/LobbyMenu'
 import { RulesButton } from '@/features/game/components/RulesButton'
 import { NARRATOR_MODE, ROLE_DEALING, ROOM_STATUS } from '@/lib/constants'
+import { CenteredMessage } from '@/components/centered-message'
+import { ErrorText } from '@/components/error-text'
+import { IconLabel } from '@/components/icon-label'
 
 // GAME_RULES §5: in the lobby everyone, spectators included, talks and hears in one channel.
 const LOBBY_VOICE: VoiceRules = { speakIn: 'main', hear: ['main'], reason: null }
@@ -160,9 +163,13 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                 <CopyButton text={room.inviteUrl} label="Sao chép link" />
                 {isHost && <LockRoomButton code={code} locked={room.locked} />}
                 {!isHost && room.locked && (
-                  <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                    <LockKeyhole className="size-4" aria-hidden /> Phòng đã khoá
-                  </span>
+                  <IconLabel
+                    icon={LockKeyhole}
+                    iconClassName="size-4"
+                    className="text-sm text-muted-foreground"
+                  >
+                    Phòng đã khoá
+                  </IconLabel>
                 )}
                 <RulesButton />
                 {isHost && (
@@ -191,9 +198,13 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                 <LockRoomButton code={code} locked={room.locked} />
               ) : (
                 room.locked && (
-                  <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                    <LockKeyhole className="size-4" aria-hidden /> Phòng đã khoá
-                  </span>
+                  <IconLabel
+                    icon={LockKeyhole}
+                    iconClassName="size-4"
+                    className="text-sm text-muted-foreground"
+                  >
+                    Phòng đã khoá
+                  </IconLabel>
                 )
               )}
               <RulesButton />
@@ -305,9 +316,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                 }
               />
               {(changeRoles.isError || changeDealing.isError) && (
-                <p role="alert" className="text-sm text-destructive">
-                  Không lưu được, thử lại nhé.
-                </p>
+                <ErrorText>Không lưu được, thử lại nhé.</ErrorText>
               )}
             </div>
 
@@ -353,9 +362,9 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                 )}
               </div>
               {bot.isError && (
-                <p role="alert" className="text-sm text-destructive">
+                <ErrorText>
                   {errorMessage(bot.error, { ROOM_FULL: 'Phòng đã đủ chỗ, không thêm bot được.' })}
-                </p>
+                </ErrorText>
               )}
               <VoiceBar voice={voice} rules={LOBBY_VOICE} />
               <PlayerList
@@ -378,11 +387,7 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                     : undefined
                 }
               />
-              {(mute.isError || kick.isError) && (
-                <p role="alert" className="text-sm text-destructive">
-                  Có lỗi xảy ra, thử lại nhé.
-                </p>
-              )}
+              {(mute.isError || kick.isError) && <ErrorText>Có lỗi xảy ra, thử lại nhé.</ErrorText>}
               <SpectatorList spectators={spectators} />
             </section>
 
@@ -429,9 +434,9 @@ function Lobby({ code, session }: { code: string; session: Session }) {
                     }}
                   />
                   {changeNarrator.isError && (
-                    <p role="alert" className="text-sm text-destructive max-lg:col-span-2">
+                    <ErrorText className="max-lg:col-span-2">
                       Không đổi được quản trò, thử lại nhé.
-                    </p>
+                    </ErrorText>
                   )}
                   <p
                     id="start-hint"
@@ -469,13 +474,10 @@ function Lobby({ code, session }: { code: string; session: Session }) {
 
 function LobbyError({ message }: { message: string }) {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
+    <CenteredMessage to="/" action="Về trang chủ">
       <p role="alert" className="text-lg">
         {message}
       </p>
-      <Button render={<Link to="/" />} variant="outline" className="h-11">
-        Về trang chủ
-      </Button>
-    </main>
+    </CenteredMessage>
   )
 }

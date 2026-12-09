@@ -7,6 +7,7 @@ import { env } from '@/lib/env'
 import { cn } from '@/lib/utils'
 import { loginWithGoogle } from '../api'
 import { ERROR_CODE } from '@/lib/constants'
+import { ErrorText } from '@/components/error-text'
 
 const MOCK_SUB_KEY = 'werewolf-mock-google-sub'
 
@@ -166,11 +167,7 @@ export function GoogleSignIn({
           Đang đăng nhập…
         </p>
       )}
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <ErrorText>{error}</ErrorText>}
     </div>
   )
 }
