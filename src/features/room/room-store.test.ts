@@ -108,4 +108,18 @@ describe('useRoomStore', () => {
     setRoom(null)
     expect(useRoomStore.getState().chat).toEqual([])
   })
+
+  it('clears narrator lines and the narrator’s chat when a game starts', () => {
+    const { setRoom, applyEvent } = useRoomStore.getState()
+    setRoom(room([player('a'), player('b')]))
+    applyEvent({ type: 'CHAT_MESSAGE', payload: { id: '1', fromId: 'a', text: 'tôi dẫn' } })
+    applyEvent({ type: 'CHAT_MESSAGE', payload: { id: '2', fromId: 'b', text: 'ok' } })
+    applyEvent({ type: 'NARRATOR_MESSAGE', payload: { id: 'n', text: 'x', key: 'K', params: {} } })
+    applyEvent({ type: 'GAME_STARTED', payload: { narrator: { mode: 'PLAYER', playerId: 'a' } } })
+
+    const s = useRoomStore.getState()
+    expect(s.narration).toEqual([])
+    expect(s.chat.map((m) => m.id)).toEqual(['2'])
+    expect(s.room?.status).toBe('IN_GAME')
+  })
 })
