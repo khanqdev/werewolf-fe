@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { cn } from '@/lib/utils'
 import { useGameStore } from '../game-store'
 import { isWolf, NIGHT_PROMPT, roleLabel } from '../lib/labels'
 
@@ -227,6 +228,7 @@ function WitchPanel({
   const choice = useGameStore((s) => s.choice)
   const bittenId = action?.constraints?.bittenId ?? null
   const potions = action?.constraints?.potions ?? { heal: false, poison: false }
+  const canHeal = potions.heal && bittenId !== null
   const [heal, setHeal] = useState(false)
   const [sent, setSent] = useState(false)
   return (
@@ -234,25 +236,35 @@ function WitchPanel({
       <p className="font-medium">
         {bittenId ? `Đêm nay Sói cắn ${nameOf(bittenId)}.` : 'Đêm nay Sói không cắn ai.'}
       </p>
-      {potions.heal && bittenId && (
-        <div className="flex items-center gap-3">
-          <Switch id="heal" checked={heal} onCheckedChange={setHeal} />
-          <Label htmlFor="heal">Dùng bình cứu cho {nameOf(bittenId)}</Label>
-        </div>
-      )}
+      <div className="flex items-center gap-3">
+        <Switch id="heal" checked={heal && canHeal} onCheckedChange={setHeal} disabled={!canHeal} />
+        <Label htmlFor="heal" className={cn(!canHeal && 'text-muted-foreground')}>
+          {!potions.heal
+            ? 'Bình cứu: đã dùng'
+            : bittenId
+              ? `Dùng bình cứu cho ${nameOf(bittenId)}`
+              : 'Bình cứu: không có ai bị cắn'}
+        </Label>
+      </div>
       <p className="text-sm text-muted-foreground">
         {potions.poison
           ? choice
             ? `Bình độc: ${nameOf(choice)} (chạm lại để bỏ)`
             : 'Bình độc: chạm vào một người trong lưới nếu muốn dùng.'
-          : 'Bạn đã dùng bình độc.'}
+          : 'Bình độc: đã dùng'}
       </p>
       <div>
         <Button
           type="button"
           className="h-11"
           onClick={() => {
-            setSent(send({ type: 'WITCH_ACTION', heal, poisonTargetId: choice }))
+            setSent(
+              send({
+                type: 'WITCH_ACTION',
+                heal: heal && canHeal,
+                poisonTargetId: potions.poison ? choice : null,
+              }),
+            )
           }}
         >
           {sent ? 'Đã gửi, gửi lại' : 'Xác nhận'}
