@@ -67,7 +67,7 @@ export function ChatPanel({
           const from = byId.get(m.fromId)
           return (
             <li key={m.id} className="text-sm">
-              <p className="min-w-0 break-words">
+              <p className="wrap-break-words min-w-0">
                 <span className="font-semibold">{from?.displayName ?? 'Người đã rời'}: </span>
                 {m.text}
               </p>

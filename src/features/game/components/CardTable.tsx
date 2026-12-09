@@ -119,12 +119,6 @@ export function CardTable({
                 ) : (
                   <Moon className="size-6" aria-hidden />
                 )}
-                <span
-                  className="absolute top-1 left-1.5 text-[10px] text-[var(--rc-gold-dim)]"
-                  aria-hidden
-                >
-                  {i + 1}
-                </span>
               </button>
             </li>
           )
