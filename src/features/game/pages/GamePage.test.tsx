@@ -133,6 +133,20 @@ describe('GamePage', () => {
     expect(screen.getByLabelText('Tin nhắn chat')).toBeEnabled()
   })
 
+  it('a vote can be changed and the ring stays on the latest pick', async () => {
+    const user = userEvent.setup()
+    await renderGame({}, { phase: 'DAY_VOTE' })
+    emit('ACTION_ACK', { actionType: 'VOTE', targetId: 'c' })
+    await user.click(screen.getByRole('button', { name: /^D(\s|$)/ }))
+    expect(sendAction).toHaveBeenLastCalledWith({ type: 'VOTE', targetId: 'd' })
+    emit('ACTION_ACK', { actionType: 'VOTE', targetId: 'd' })
+    expect(screen.getByRole('button', { name: /^D(\s|$)/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /^C(\s|$)/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+  })
+
   it('says so when my own player is dead', async () => {
     await renderGame({ role: 'SEER', alive: false })
     expect(screen.getByText('Bạn đã chết')).toBeInTheDocument()
@@ -273,6 +287,23 @@ describe('GamePage', () => {
       heal: true,
       poisonTargetId: 'd',
     })
+  })
+
+  it('witch with both potions used still sees the prompt, with the options disabled', async () => {
+    await renderGame({ role: 'WITCH' }, { phase: 'NIGHT_WITCH' })
+    emit('NIGHT_ACTION_REQUIRED', {
+      role: 'WITCH',
+      candidates: ['b', 'c', 'd'],
+      endsAt: 'x',
+      constraints: { bittenId: 'b', potions: { heal: false, poison: false } },
+    })
+    expect(screen.getByText('Đêm nay Sói cắn B.')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Bình cứu: đã dùng' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByText('Bình độc: đã dùng')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^D(\s|$)/ })).not.toBeInTheDocument()
   })
 
   it('shows deaths and the winner, then goes back to the lobby', async () => {
