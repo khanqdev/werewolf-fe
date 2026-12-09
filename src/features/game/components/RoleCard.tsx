@@ -22,7 +22,7 @@ const emphasize = (text: string) =>
   )
 
 const FACE = cn(
-  'relative flex min-h-max flex-col items-center overflow-hidden rounded-card [grid-area:1/1] border border-[var(--rc-frame)] p-2.5 text-[var(--rc-text)] shadow-[0_18px_40px_rgb(0_0_0/0.6)] backface-hidden',
+  'relative flex min-h-max flex-col items-center overflow-hidden rounded-card [grid-area:1/1] border border-(--rc-frame) p-2.5 text-(--rc-text) shadow-[0_18px_40px_rgb(0_0_0/0.6)] backface-hidden',
   'bg-[radial-gradient(120%_70%_at_50%_0,var(--rc-bg-2)_0,var(--rc-bg)_60%)]',
   'motion-reduce:transition-opacity motion-reduce:duration-(--dur-flip-reduced)',
   CORNERS,
@@ -160,7 +160,7 @@ export function RoleCard({
         aria-hidden={side !== 'sealed'}
         className={cn(
           CARD_BACK,
-          'absolute inset-0 z-[2] grid place-content-center gap-2.5 text-center transition-[opacity,transform] duration-(--dur-base) ease-(--ease-standard) motion-reduce:transform-none motion-reduce:duration-(--dur-flip-reduced)',
+          'absolute inset-0 z-2 grid place-content-center gap-2.5 text-center transition-[opacity,transform] duration-(--dur-base) ease-(--ease-standard) motion-reduce:transform-none motion-reduce:duration-(--dur-flip-reduced)',
           side !== 'sealed' && 'pointer-events-none scale-[1.03] opacity-0',
         )}
       >

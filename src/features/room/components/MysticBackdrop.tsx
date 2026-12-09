@@ -19,7 +19,7 @@ export function MysticBackdrop({
         {[1100, 1700].map((size) => (
           <div
             key={size}
-            className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--rc-frame)] opacity-[0.12]"
+            className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-(--rc-frame) opacity-[0.12]"
             style={{ width: size, height: size }}
           />
         ))}
@@ -55,7 +55,7 @@ export function GlassPanel({
       className={cn(
         'relative',
         !plain &&
-          'rounded-card border border-border bg-card supports-[backdrop-filter]:bg-[color-mix(in_oklab,var(--card)_72%,transparent)] supports-[backdrop-filter]:backdrop-blur-[12px]',
+          'rounded-card border border-border bg-card supports-backdrop-filter:bg-[color-mix(in_oklab,var(--card)_72%,transparent)] supports-backdrop-filter:backdrop-blur-md',
         className,
       )}
     >
@@ -64,7 +64,7 @@ export function GlassPanel({
           key={c}
           aria-hidden
           className={cn(
-            'pointer-events-none absolute size-2.5 border-[var(--rc-frame)]',
+            'pointer-events-none absolute size-2.5 border-(--rc-frame)',
             plain && 'max-lg:hidden',
             c,
           )}

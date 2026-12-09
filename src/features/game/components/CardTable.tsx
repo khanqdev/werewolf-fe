@@ -191,14 +191,14 @@ export function CardTable({
         onClickCapture={(e) => {
           if (swallowClick()) e.stopPropagation()
         }}
-        className="flex h-[300px] cursor-grab touch-pan-y items-center justify-center overflow-hidden select-none [perspective:1100px] sm:h-[380px]"
+        className="flex h-[300px] cursor-grab touch-pan-y items-center justify-center overflow-hidden select-none perspective-[1100px] sm:h-[380px]"
       >
         <ul
           ref={ringRef}
           aria-label="Bàn thẻ"
           className={cn(
-            'relative aspect-[5/7] w-[165px] [transform-style:preserve-3d] sm:w-[210px]',
-            '[transform:translateZ(calc(var(--ring-r)*-1))_rotateY(var(--ring-angle,0deg))]',
+            'relative aspect-5/7 w-[165px] transform-3d sm:w-[210px]',
+            'transform-[translateZ(calc(var(--ring-r)*-1))_rotateY(var(--ring-angle,0deg))]',
             snapping && 'transition-transform duration-500 ease-out',
           )}
           style={{ '--ring-r': `${String(radius)}px` } as React.CSSProperties}
@@ -234,10 +234,10 @@ export function CardTable({
                   className={cn(
                     CARD_BACK,
                     'flex size-full flex-col items-center justify-center gap-1 p-1 transition-[opacity,filter]',
-                    front === i ? 'border-[var(--rc-gold)]' : 'brightness-75',
+                    front === i ? 'border-(--rc-gold)' : 'brightness-75',
                     pickerId !== null && !mine && 'opacity-50',
                     mine && 'ring-2 ring-primary',
-                    !locked && 'hover:border-[var(--rc-gold)]',
+                    !locked && 'hover:border-(--rc-gold)',
                   )}
                 >
                   {open ? (
@@ -249,7 +249,7 @@ export function CardTable({
                         url={picker.avatarUrl}
                         className="size-8"
                       />
-                      <span className="max-w-full truncate text-xs text-[var(--rc-text)]">
+                      <span className="max-w-full truncate text-xs text-(--rc-text)">
                         {mine ? 'Bạn' : picker.displayName}
                       </span>
                     </>
