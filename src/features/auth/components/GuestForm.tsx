@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { loginAsGuest } from '../api'
+import { ErrorText } from '@/components/error-text'
 
 const NAME_MIN = 2
 const NAME_MAX = 24 // REST.md: displayName 2–24 chars
@@ -40,11 +41,7 @@ export function GuestForm({ onDone }: { onDone?: () => void }) {
         aria-describedby={error ? 'guest-name-error' : undefined}
         className="h-11 bg-background"
       />
-      {error && (
-        <p id="guest-name-error" role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <ErrorText id="guest-name-error">{error}</ErrorText>}
       <Button type="submit" className="h-11" disabled={login.isPending}>
         Chơi với tư cách khách
       </Button>

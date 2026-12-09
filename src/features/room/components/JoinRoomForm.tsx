@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { parseRoomInput } from '../lib/parse-room-input'
+import { ErrorText } from '@/components/error-text'
 
 const ERROR_MESSAGES = {
   INVALID: 'Mã hoặc link không hợp lệ.',
@@ -45,11 +46,7 @@ export function JoinRoomForm() {
           Vào phòng
         </Button>
       </div>
-      {error && (
-        <p id="room-input-error" role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <ErrorText id="room-input-error">{error}</ErrorText>}
     </form>
   )
 }

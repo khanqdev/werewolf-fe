@@ -6,6 +6,7 @@ import { CARD_GRID } from '@/features/room/components/RoleCountsEditor'
 import { cn } from '@/lib/utils'
 import type { GamePlayer } from '../game-store'
 import { isWolf, roleLabel } from '../lib/labels'
+import { IconLabel } from '@/components/icon-label'
 
 /**
  * Design C1/C2 player tiles. Shows death (icon + "Đã loại", greyscale), the silenced badge, a role
@@ -89,14 +90,14 @@ export function PlayerGrid({
                 </p>
                 <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                   {talking && (
-                    <span className="inline-flex items-center gap-1 text-speaking">
-                      <Volume2 className="size-3" aria-hidden /> Đang nói
-                    </span>
+                    <IconLabel icon={Volume2} className="text-speaking">
+                      Đang nói
+                    </IconLabel>
                   )}
                   {silenced && (
-                    <span className="inline-flex items-center gap-1 text-silenced">
-                      <MicOff className="size-3" aria-hidden /> Câm
-                    </span>
+                    <IconLabel icon={MicOff} className="text-silenced">
+                      Câm
+                    </IconLabel>
                   )}
                   {role && (
                     <span className={isWolf(role) ? 'text-destructive' : 'text-primary'}>

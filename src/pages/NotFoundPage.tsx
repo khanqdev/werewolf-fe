@@ -1,13 +1,9 @@
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { CenteredMessage } from '@/components/centered-message'
 
 export function NotFoundPage() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
+    <CenteredMessage to="/" action="Về trang chủ">
       <h1 className="text-2xl font-bold">Không tìm thấy trang</h1>
-      <Button render={<Link to="/" />} variant="outline" className="h-11">
-        Về trang chủ
-      </Button>
-    </main>
+    </CenteredMessage>
   )
 }

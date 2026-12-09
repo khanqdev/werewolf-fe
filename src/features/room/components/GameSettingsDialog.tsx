@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { updateSettings, type RoomDetail, type RoomSettings } from '../api'
+import { ErrorText } from '@/components/error-text'
 
 // REST.md RoomSettings bounds, in seconds.
 const TIMERS = [
@@ -94,11 +95,7 @@ export function GameSettingsDialog({
               </div>
             ))}
           </fieldset>
-          {save.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              Không lưu được, thử lại nhé.
-            </p>
-          )}
+          {save.isError && <ErrorText>Không lưu được, thử lại nhé.</ErrorText>}
           <DialogFooter>
             <Button type="button" variant="ghost" className="h-11" onClick={onClose}>
               Huỷ
