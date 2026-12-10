@@ -293,6 +293,26 @@ describe('GamePage', () => {
     })
   })
 
+  it('witch can pick another poison target and resend', async () => {
+    const user = userEvent.setup()
+    await renderGame({ role: 'WITCH' }, { phase: 'NIGHT_WITCH' })
+    emit('NIGHT_ACTION_REQUIRED', {
+      role: 'WITCH',
+      candidates: ['b', 'c', 'd'],
+      endsAt: 'x',
+      constraints: { bittenId: null, potions: { heal: false, poison: true } },
+    })
+    await user.click(screen.getByRole('button', { name: /^C(\s|$)/ }))
+    await user.click(screen.getByRole('button', { name: 'Xác nhận' }))
+    await user.click(screen.getByRole('button', { name: /^D(\s|$)/ }))
+    await user.click(screen.getByRole('button', { name: /Xác nhận|gửi lại/ }))
+    expect(sendAction).toHaveBeenLastCalledWith({
+      type: 'WITCH_ACTION',
+      heal: false,
+      poisonTargetId: 'd',
+    })
+  })
+
   it('witch with both potions used still sees the prompt, with the options disabled', async () => {
     await renderGame({ role: 'WITCH' }, { phase: 'NIGHT_WITCH' })
     emit('NIGHT_ACTION_REQUIRED', {
@@ -301,7 +321,7 @@ describe('GamePage', () => {
       endsAt: 'x',
       constraints: { bittenId: 'b', potions: { heal: false, poison: false } },
     })
-    expect(screen.getByText('Đêm nay Sói cắn B.')).toBeInTheDocument()
+    expect(screen.queryByText(/Sói cắn/)).not.toBeInTheDocument() // hết bình cứu: không lộ người bị cắn
     expect(screen.getByRole('switch', { name: 'Bình cứu: đã dùng' })).toHaveAttribute(
       'aria-disabled',
       'true',
