@@ -235,16 +235,19 @@ function WitchPanel({
 }) {
   const action = useGameStore((s) => s.action)
   const choice = useGameStore((s) => s.choice)
-  const bittenId = action?.constraints?.bittenId ?? null
   const potions = action?.constraints?.potions ?? { heal: false, poison: false }
+  // hết bình cứu thì không được biết ai bị cắn
+  const bittenId = potions.heal ? (action?.constraints?.bittenId ?? null) : null
   const canHeal = potions.heal && bittenId !== null
   const [heal, setHeal] = useState(false)
   const [sent, setSent] = useState(false)
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-medium">
-        {bittenId ? `Đêm nay Sói cắn ${nameOf(bittenId)}.` : 'Đêm nay Sói không cắn ai.'}
-      </p>
+      {potions.heal && (
+        <p className="font-medium">
+          {bittenId ? `Đêm nay Sói cắn ${nameOf(bittenId)}.` : 'Đêm nay Sói không cắn ai.'}
+        </p>
+      )}
       <div className="flex items-center gap-3">
         <Switch id="heal" checked={heal && canHeal} onCheckedChange={setHeal} disabled={!canHeal} />
         <Label htmlFor="heal" className={cn(!canHeal && 'text-muted-foreground')}>
